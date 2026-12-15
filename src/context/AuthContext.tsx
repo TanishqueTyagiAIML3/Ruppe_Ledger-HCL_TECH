@@ -6,11 +6,11 @@ import React, {
   useCallback,
 } from 'react';
 import {
-  User,
+  type User,
   onAuthStateChanged,
   signInWithPopup,
   signOut as firebaseSignOut,
-} from 'firebase/auth';
+} from '@firebase/auth';
 import { auth, googleAuthProvider } from '../lib/firebase';
 
 export function mapFirebaseAuthError(error: any): string | null {

@@ -1,5 +1,5 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
+import { initializeApp } from '@firebase/app';
+import { getAuth, GoogleAuthProvider, type Auth } from '@firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 let auth: Auth | null = null;
