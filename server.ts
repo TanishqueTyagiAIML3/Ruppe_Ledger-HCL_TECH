@@ -1,7 +1,7 @@
+import 'dotenv/config';
 import express from 'express';
 import fs from 'fs/promises';
 import path from 'path';
-import dotenv from 'dotenv';
 import { ThinkingLevel, Type } from '@google/genai';
 import { requireAuth, type AuthRequest } from './src/middleware/auth.ts';
 import { getOrCreateUser } from './src/db/users.ts';
@@ -23,8 +23,6 @@ import {
   runWithGeminiRetry,
   runWithModelFallback,
 } from './src/lib/gemini.ts';
-
-dotenv.config();
 
 const PORT = Number(process.env.PORT) || 3000;
 const PYTHON_PROJECT_DIR = path.resolve(process.cwd(), 'python_project');
@@ -196,18 +194,18 @@ async function startServer() {
           }),
         () =>
           ai.models.generateContent({
-            model: 'gemini-3.1-flash-lite',
+            model: 'gemini-3.5-flash-lite',
             contents: prompt,
             config: {
               systemInstruction,
             },
           }),
-        18000
+        6500
       );
 
       res.json({
         model: usedFallback
-          ? 'gemini-3.1-flash-lite'
+          ? 'gemini-3.5-flash-lite'
           : 'gemini-4-hydrogen (Medium Thinking)',
         analysis: response.text || 'No analysis returned.',
       });
@@ -252,29 +250,29 @@ async function startServer() {
             }),
           () =>
             ai.models.generateContent({
-              model: 'gemini-3.1-flash-lite',
+              model: 'gemini-3.5-flash-lite',
               contents: groundedPrompt,
               config: {
                 systemInstruction: groundedSystemInstruction,
                 tools: [{ googleSearch: {} }],
               },
             }),
-          12000
+          6500
         );
         response = grounded.result;
         modelLabel = grounded.usedFallback
-          ? 'gemini-3.1-flash-lite + Google Search'
+          ? 'gemini-3.5-flash-lite + Google Search'
           : 'gemini-4-hydrogen + Google Search';
       } catch (groundedErr: unknown) {
         const parsed = extractGeminiError(groundedErr);
-        // If live Google Search grounding hits free-tier 429 quota or 503 overload, answer directly via Gemini 3.1 Flash-Lite and flag groundingUnavailable
+        // If live Google Search grounding hits free-tier 429 quota or 503 overload, answer directly via Gemini 3.5 Flash-Lite and flag groundingUnavailable
         if (parsed.isQuota || parsed.isTransient) {
           groundingUnavailable = true;
-          modelLabel = 'gemini-3.1-flash-lite (Standard Knowledge)';
+          modelLabel = 'gemini-3.5-flash-lite (Standard Knowledge)';
           response = await runWithGeminiRetry(
             () =>
               ai.models.generateContent({
-                model: 'gemini-3.1-flash-lite',
+                model: 'gemini-3.5-flash-lite',
                 contents: `Answer this Indian personal finance benchmark question concisely in Markdown and relate it to an average monthly household spend of ₹${formattedSpend}: ${query}`,
                 config: {
                   systemInstruction:
@@ -323,7 +321,7 @@ async function startServer() {
       const response = await runWithGeminiRetry(
         () =>
           ai.models.generateContent({
-            model: 'gemini-3.1-flash-lite',
+            model: 'gemini-3.5-flash-lite',
             contents: `Classify this Indian personal finance transaction description into exactly one of these categories: ${EXPENSE_CATEGORIES.join(
               ', '
             )}.\nDescription: "${description}"`,
@@ -449,17 +447,17 @@ async function startServer() {
         },
         async () => {
           const chat = ai.chats.create({
-            model: 'gemini-3.1-flash-lite',
+            model: 'gemini-3.5-flash-lite',
             history,
             config: { systemInstruction },
           });
           return chat.sendMessage({ message: latestMessage });
         },
-        15000
+        6500
       );
 
       res.json({
-        model: usedFallback ? 'gemini-3.1-flash-lite' : 'gemini-4-hydrogen',
+        model: usedFallback ? 'gemini-3.5-flash-lite' : 'gemini-4-hydrogen',
         reply: response.text || 'I could not generate a response for that question.',
       });
     } catch (error: unknown) {
@@ -485,7 +483,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`RupeeLedger server listening on http://localhost:${PORT}`);
+    console.log(`Ruppes_Budget_Tracker server listening on http://localhost:${PORT}`);
   });
 }
 

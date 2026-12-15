@@ -23,7 +23,7 @@ export function mapFirebaseAuthError(error: any): string | null {
     case 'auth/popup-blocked':
       return 'Your browser blocked the Google Sign-In popup. Please allow popups for this site and click "Continue with Google" again.';
     case 'auth/unauthorized-domain':
-      return 'This preview domain is not yet authorized in Firebase Authentication settings. You can continue using RupeeLedger in local preview mode.';
+      return 'This preview domain is not yet authorized in Firebase Authentication settings. You can continue using Ruppes_Budget_Tracker in local preview mode.';
     case 'auth/network-request-failed':
       return 'Network error while connecting to Google Sign-In. Check your internet connection and retry.';
     case 'auth/account-exists-with-different-credential':
@@ -57,6 +57,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!auth) {
+      setAuthReady(true);
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
@@ -70,6 +74,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = useCallback(async (): Promise<boolean> => {
     setAuthError(null);
+    if (!auth || !googleAuthProvider) {
+      setAuthError('Google Sign-In is unavailable offline. Continuing in local INR dataset mode.');
+      return false;
+    }
     setSigningIn(true);
     try {
       await signInWithPopup(auth, googleAuthProvider);
@@ -87,6 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     setAuthError(null);
+    if (!auth) return;
     try {
       await firebaseSignOut(auth);
     } catch (error: any) {
@@ -97,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const getIdToken = useCallback(async (): Promise<string | null> => {
-    if (!auth.currentUser) return null;
+    if (!auth || !auth.currentUser) return null;
     try {
       return await auth.currentUser.getIdToken();
     } catch {

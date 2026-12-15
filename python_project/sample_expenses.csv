@@ -1,82 +1,247 @@
-tx_id,date,description,category,amount,transaction_type,payment_mode
-TXN-202601-01,2026-01-02,NoBroker Apartment Rent UPI,Housing & Rent,24000.00,EXPENSE,UPI
-TXN-202601-02,2026-01-05,Society Maintenance Charges,Housing & Rent,3200.00,EXPENSE,UPI
-TXN-202601-03,2026-01-07,BigBasket Weekly Groceries,Groceries,4850.00,EXPENSE,UPI
-TXN-202601-04,2026-01-09,ACT Fibernet Broadband Subscription,Utilities & Bills,1179.00,EXPENSE,AUTOPAY
-TXN-202601-05,2026-01-11,Swiggy Dinner Delivery,Dining & Food,1650.00,EXPENSE,UPI
-TXN-202601-06,2026-01-13,BESCOM Electricity Bill,Utilities & Bills,2480.00,EXPENSE,UPI
-TXN-202601-07,2026-01-14,DMart Monthly Pantry Restock,Groceries,7650.00,EXPENSE,CARD
-TXN-202601-08,2026-01-16,Amazon India Winter Tech Sale,Shopping,12800.00,EXPENSE,CARD
-TXN-202601-09,2026-01-18,Airtel Postpaid Mobile Plan,Utilities & Bills,707.00,EXPENSE,AUTOPAY
-TXN-202601-10,2026-01-19,Local Kirana Cashless UPI,,2450.00,EXPENSE,UPI
-TXN-202601-11,2026-01-20,Netflix India Monthly Plan,Entertainment & Travel,649.00,EXPENSE,CARD
-TXN-202601-12,2026-01-22,IndiGo Domestic Flight Booking,Entertainment & Travel,11200.00,EXPENSE,CARD
-TXN-202601-13,2026-01-24,Amazon India Order Return Refund,Shopping,-2400.00,REFUND,CARD
-TXN-202601-14,2026-01-26,HPCL Petrol Pump Fuel Refill,Transport & Fuel,5400.00,EXPENSE,CARD
-TXN-202601-15,2026-01-27,Apollo Pharmacy & Lab Checkup,Healthcare,3950.00,EXPENSE,UPI
-TXN-202601-16,2026-01-28,Swiggy Cancelled Order Refund,Dining & Food,-520.00,REFUND,UPI
-TXN-202601-17,2026-01-29,Myntra Winter Apparel Order,Shopping,5600.00,EXPENSE,CARD
-TXN-202601-18,2026-01-30,Zomato Weekend Family Dinner,Dining & Food,4250.00,EXPENSE,UPI
-TXN-202601-19,2026-01-31 18:45:00,Blinkit Month-End Pantry Restock,Groceries,4750.00,EXPENSE,UPI
-TXN-202601-20,2026-01-31 23:59:59,Uber Late-Night Airport Drop,uncategorized,1950.00,EXPENSE,UPI
-TXN-202602-01,2026-02-01 00:00:00,Spotify Premium Monthly Renewal,Entertainment & Travel,119.00,EXPENSE,AUTOPAY
-TXN-202602-02,2026-02-02,NoBroker Apartment Rent UPI,Housing & Rent,24000.00,EXPENSE,UPI
-TXN-202602-03,2026-02-05,Society Maintenance Charges,Housing & Rent,3200.00,EXPENSE,UPI
-TXN-202602-04,2026-02-07,BigBasket Weekly Groceries,Groceries,5400.00,EXPENSE,UPI
-TXN-202602-05,2026-02-10,ACT Fibernet Broadband Subscription,Utilities & Bills,1179.00,EXPENSE,AUTOPAY
-TXN-202602-06,2026-02-12,BESCOM Electricity Bill,Utilities & Bills,2190.00,EXPENSE,UPI
-TXN-202602-07,2026-02-14,Blue Tokai & Weekend Dining,Dining & Food,3600.00,EXPENSE,UPI
-TXN-202602-08,2026-02-16,Flipkart Home Appliances,Shopping,5350.00,EXPENSE,CARD
-TXN-202602-09,2026-02-18,Airtel Postpaid Mobile Plan,Utilities & Bills,707.00,EXPENSE,AUTOPAY
-TXN-202602-10,2026-02-19,Corner Artisan Bakery POS,   ,1350.00,EXPENSE,UPI
-TXN-202602-11,2026-02-20,Netflix India Monthly Plan,Entertainment & Travel,649.00,EXPENSE,CARD
-TXN-202602-12,2026-02-21,DMart Monthly Pantry Restock,Groceries,7250.00,EXPENSE,CARD
-TXN-202602-13,2026-02-22,HPCL Petrol & Metro Card Recharge,Transport & Fuel,4950.00,EXPENSE,UPI
-TXN-202602-14,2026-02-23,Flipkart Accessory Return Refund,Shopping,-1450.00,REFUND,CARD
-TXN-202602-15,2026-02-24,1mg Lab Diagnostic Test,Healthcare,2650.00,EXPENSE,UPI
-TXN-202602-16,2026-02-25,BookMyShow PVR IMAX Tickets,Entertainment & Travel,2100.00,EXPENSE,CARD
-TXN-202602-17,2026-02-26,Uber Ride Fare Adjustment Refund,Transport & Fuel,-310.00,CREDIT,UPI
-TXN-202602-18,2026-02-27,Miscellaneous Hardware Store,NULL,2150.00,EXPENSE,UPI
-TXN-202602-19,2026-02-28 21:15:00,Zepto Non-Leap Month-End Groceries,Groceries,2850.00,EXPENSE,UPI
-TXN-202602-20,2026-02-28 23:59:59,Swiggy Midnight Food Order,Dining & Food,1680.00,EXPENSE,UPI
-TXN-202603-01,2026-03-01 00:00:00,Spotify Premium Monthly Renewal,Entertainment & Travel,119.00,EXPENSE,AUTOPAY
-TXN-202603-02,2026-03-02,NoBroker Apartment Rent UPI,Housing & Rent,24000.00,EXPENSE,UPI
-TXN-202603-03,2026-03-05,Society Maintenance Charges,Housing & Rent,3200.00,EXPENSE,UPI
-TXN-202603-04,2026-03-08,BigBasket Weekly Groceries,Groceries,6100.00,EXPENSE,UPI
-TXN-202603-05,2026-03-10,ACT Fibernet Broadband Subscription,Utilities & Bills,1179.00,EXPENSE,AUTOPAY
-TXN-202603-06,2026-03-12,BESCOM Electricity Bill,Utilities & Bills,2890.00,EXPENSE,UPI
-TXN-202603-07,2026-03-14,IndiGo Roundtrip Goa Flight,Entertainment & Travel,12600.00,EXPENSE,CARD
-TXN-202603-08,2026-03-15,MakeMyTrip Weekend Resort Stay,Entertainment & Travel,8400.00,EXPENSE,CARD
-TXN-202603-09,2026-03-17,DMart Monthly Pantry Restock,Groceries,8200.00,EXPENSE,CARD
-TXN-202603-10,2026-03-18,Airtel Postpaid Mobile Plan,Utilities & Bills,707.00,EXPENSE,AUTOPAY
-TXN-202603-11,2026-03-19,Croma Electronics Smart Watch,Shopping,11900.00,EXPENSE,CARD
-TXN-202603-12,2026-03-20,Netflix India Monthly Plan,Entertainment & Travel,649.00,EXPENSE,CARD
-TXN-202603-13,2026-03-21,Street Market Cashless UPI,N/A,2650.00,EXPENSE,UPI
-TXN-202603-14,2026-03-22,IndiGo Flight Reschedule Refund,Entertainment & Travel,-3650.00,REFUND,CARD
-TXN-202603-15,2026-03-24,HPCL Petrol & FASTag Highway Toll,Transport & Fuel,6850.00,EXPENSE,CARD
-TXN-202603-16,2026-03-25,Zomato & Third Wave Coffee Outings,Dining & Food,5800.00,EXPENSE,UPI
-TXN-202603-17,2026-03-26,Cult.fit Wellness & Practo Visit,Healthcare,3450.00,EXPENSE,UPI
-TXN-202603-18,2026-03-27,Myntra Apparel Size Return Refund,,-1499.00,REFUND,CARD
-TXN-202603-19,2026-03-29,Amazon India Festive Home Decor,Shopping,6400.00,EXPENSE,CARD
-TXN-202603-20,2026-03-31 19:30:00,BigBasket Month-End Pantry Restock,Groceries,3750.00,EXPENSE,UPI
-TXN-202603-21,2026-03-31 23:59:59,Airport Duty-Free Gift Purchase,uncategorized,3100.00,EXPENSE,CARD
-TXN-202604-01,2026-04-01 00:00:00,Spotify Premium Monthly Renewal,Entertainment & Travel,119.00,EXPENSE,AUTOPAY
-TXN-202604-02,2026-04-02,NoBroker Apartment Rent UPI,Housing & Rent,24000.00,EXPENSE,UPI
-TXN-202604-03,2026-04-05,Society Maintenance Charges,Housing & Rent,3200.00,EXPENSE,UPI
-TXN-202604-04,2026-04-07,BigBasket Weekly Groceries,Groceries,5100.00,EXPENSE,UPI
-TXN-202604-05,2026-04-10,ACT Fibernet Broadband Subscription,Utilities & Bills,1179.00,EXPENSE,AUTOPAY
-TXN-202604-06,2026-04-12,BESCOM Summer AC Electricity Bill,Utilities & Bills,3120.00,EXPENSE,UPI
-TXN-202604-07,2026-04-14,Swiggy & Zomato Summer Dining,Dining & Food,6950.00,EXPENSE,UPI
-TXN-202604-08,2026-04-16,DMart Monthly Pantry Restock,Groceries,6800.00,EXPENSE,CARD
-TXN-202604-09,2026-04-18,Airtel Postpaid Mobile Plan,Utilities & Bills,707.00,EXPENSE,AUTOPAY
-TXN-202604-10,2026-04-19,Amazon India Summer Appliances,Shopping,7900.00,EXPENSE,CARD
-TXN-202604-11,2026-04-20,Netflix India Monthly Plan,Entertainment & Travel,649.00,EXPENSE,CARD
-TXN-202604-12,2026-04-21,Neighborhood Gift Shop UPI,Unknown,1850.00,EXPENSE,UPI
-TXN-202604-13,2026-04-22,HPCL Petrol & Uber City Rides,Transport & Fuel,5900.00,EXPENSE,CARD
-TXN-202604-14,2026-04-24,BigBasket Missing Item Refund,Groceries,-480.00,REFUND,UPI
-TXN-202604-15,2026-04-25,Apollo Pharmacy & Dental Checkup,Healthcare,3150.00,EXPENSE,UPI
-TXN-202604-16,2026-04-26,BookMyShow & Concert Tickets,Entertainment & Travel,4200.00,EXPENSE,CARD
-TXN-202604-17,2026-04-27,Amazon India Partial Return Refund,Shopping,-1250.00,REFUND,CARD
-TXN-202604-18,2026-04-28,Local Tailor Alteration UPI,,1420.00,EXPENSE,UPI
-TXN-202604-19,2026-04-30 20:10:00,Blinkit Month-End Grocery Order,Groceries,3450.00,EXPENSE,UPI
-TXN-202604-20,2026-04-30 23:59:59,FASTag Month-End Toll Auto-Topup,Transport & Fuel,1800.00,EXPENSE,AUTOPAY
+transaction_id,date,description,category,amount,payment_method,notes
+RBT-202507-001,2025-07-01,MyGate Rent Transfer - Koramangala Flat,Home & Rent,26500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202507-002,2025-07-05,Prestige RWA Society Maintenance,Home & Rent,2950.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202507-003,2025-07-04,Reliance Fresh Signature Basket,Supermarket & Staples,4303.0,UPI-PhonePe,Household pantry & produce
+RBT-202507-004,2025-07-12,JioMart Daily Essentials Bulk,Supermarket & Staples,4037.0,ICICI-DC,Household pantry & produce
+RBT-202507-005,2025-07-20,Natures Basket Organic & Licious,,3583.0,UPI-GPay,Household pantry & produce
+RBT-202507-006,2025-07-06,EatClub Box8 Weekday Meals,Food & Cafes,2397.0,UPI-GPay,Dining & coffee outings
+RBT-202507-007,2025-07-13,Haldirams Family Weekend Dining,Food & Cafes,2952.0,HDFC-CC,Dining & coffee outings
+RBT-202507-008,2025-07-20,Chai Point & Barista Espresso,Food & Cafes,1568.0,UPI-PhonePe,Dining & coffee outings
+RBT-202507-009,2025-07-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3398.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202507-010,2025-07-31 23:59:59,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,2099.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202507-011,2025-07-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,4533.0,HDFC-CC,City fuel & expressway toll
+RBT-202507-012,2025-07-19,BluSmart EV Airport Cab & Namma Metro,   ,3217.0,UPI-GPay,Office & airport transit
+RBT-202507-013,2025-07-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,6027.0,HDFC-CC,Personal gadgets & accessories
+RBT-202507-014,2025-07-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,4321.0,ICICI-DC,Apparel & home upgrades
+RBT-202507-015,2025-07-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,2297.0,ICICI-DC,Preventive health consultation
+RBT-202507-016,2025-07-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,1179.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202507-017,2025-07-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,5778.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202507-018,2025-07-31,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,2738.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202507-019,2025-07-26,Tata Cliq Electronics - Partial Order Refund,Retail & Apparel,-2628.0,HDFC-CC,Merchant reversal credit
+RBT-202507-020,2025-07-21,Reliance Fresh Weekend Top-Up,Supermarket & Staples,1998.0,UPI-PhonePe,Mid-month fresh produce restock
+RBT-202507-009-DUP,2025-07-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3398.0,NACH-AutoPay,Duplicate payment gateway webhook retry
+RBT-202508-001,2025-08-01 00:00:00,MyGate Rent Transfer - Koramangala Flat,Home & Rent,26500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202508-002,2025-08-05,Prestige RWA Society Maintenance,Home & Rent,3100.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202508-003,2025-08-04,Reliance Fresh Signature Basket,Supermarket & Staples,5770.0,UPI-PhonePe,Household pantry & produce
+RBT-202508-004,2025-08-12,JioMart Daily Essentials Bulk,Supermarket & Staples,4552.0,ICICI-DC,Household pantry & produce
+RBT-202508-005,2025-08-20,Natures Basket Organic & Licious,NULL,5199.0,UPI-GPay,Household pantry & produce
+RBT-202508-006,2025-08-06,EatClub Box8 Weekday Meals,Food & Cafes,2020.0,UPI-GPay,Dining & coffee outings
+RBT-202508-007,2025-08-13,Haldirams Family Weekend Dining,Food & Cafes,2729.0,HDFC-CC,Dining & coffee outings
+RBT-202508-008,2025-08-20,Chai Point & Barista Espresso,Food & Cafes,1567.0,UPI-PhonePe,Dining & coffee outings
+RBT-202508-009,2025-08-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3596.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202508-010,2025-08-31,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,1799.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202508-011,2025-08-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,4813.0,HDFC-CC,City fuel & expressway toll
+RBT-202508-012,2025-08-19,BluSmart EV Airport Cab & Namma Metro,Commute & Fuel,3519.0,UPI-GPay,Office & airport transit
+RBT-202508-013,2025-08-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,6266.0,HDFC-CC,Personal gadgets & accessories
+RBT-202508-014,2025-08-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,3790.0,ICICI-DC,Apparel & home upgrades
+RBT-202508-015,2025-08-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,2751.0,ICICI-DC,Preventive health consultation
+RBT-202508-016,2025-08-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,1555.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202508-017,2025-08-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,6263.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202508-018,2025-08-31,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,3263.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202508-019,2025-08-26,Vistara Air India - Fare Difference Refund,Travel & Leisure,-3168.0,HDFC-CC,Merchant reversal credit
+RBT-202508-020,2025-08-25,Local Peer Settlement #202508,N/A,1280.0,UPI-PhonePe,Unlabelled manual transfer awaiting audit
+RBT-202509-001,2025-09-01,MyGate Rent Transfer - Koramangala Flat,Home & Rent,26500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202509-002,2025-09-05,Prestige RWA Society Maintenance,Home & Rent,3100.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202509-003,2025-09-04,Reliance Fresh Signature Basket,Supermarket & Staples,4759.0,UPI-PhonePe,Household pantry & produce
+RBT-202509-004,2025-09-12,JioMart Daily Essentials Bulk,Supermarket & Staples,4480.0,ICICI-DC,Household pantry & produce
+RBT-202509-005,2025-09-20,Natures Basket Organic & Licious,uncategorized,4879.0,UPI-GPay,Household pantry & produce
+RBT-202509-006,2025-09-06,EatClub Box8 Weekday Meals,Food & Cafes,2182.0,UPI-GPay,Dining & coffee outings
+RBT-202509-007,2025-09-13,Haldirams Family Weekend Dining,Food & Cafes,3015.0,HDFC-CC,Dining & coffee outings
+RBT-202509-008,2025-09-20,Chai Point & Barista Espresso,Food & Cafes,1110.0,UPI-PhonePe,Dining & coffee outings
+RBT-202509-009,2025-09-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,2880.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202509-010,2025-09-30,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,2249.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202509-011,2025-09-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,4922.0,HDFC-CC,City fuel & expressway toll
+RBT-202509-012,2025-09-19,BluSmart EV Airport Cab & Namma Metro,Unknown,3415.0,UPI-GPay,Office & airport transit
+RBT-202509-013,2025-09-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,5755.0,HDFC-CC,Personal gadgets & accessories
+RBT-202509-014,2025-09-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,5622.0,ICICI-DC,Apparel & home upgrades
+RBT-202509-015,2025-09-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,2874.0,ICICI-DC,Preventive health consultation
+RBT-202509-016,2025-09-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,1624.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202509-017,2025-09-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,5236.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202509-018,2025-09-30,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,3332.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202509-019,2025-09-26,Nykaa Fashion - Size Exchange Return Credit,Retail & Apparel,-1616.0,ICICI-DC,Merchant reversal credit
+RBT-202509-020,2025-09-21,Reliance Fresh Weekend Top-Up,Supermarket & Staples,1534.0,UPI-PhonePe,Mid-month fresh produce restock
+RBT-202509-009-DUP,2025-09-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,2880.0,NACH-AutoPay,Duplicate payment gateway webhook retry
+RBT-202510-001,2025-10-01,MyGate Rent Transfer - Koramangala Flat,Home & Rent,26500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202510-002,2025-10-05,Prestige RWA Society Maintenance,Home & Rent,3400.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202510-003,2025-10-04,Reliance Fresh Signature Basket,Supermarket & Staples,6273.0,UPI-PhonePe,Household pantry & produce
+RBT-202510-004,2025-10-12,JioMart Daily Essentials Bulk,Supermarket & Staples,5527.0,ICICI-DC,Household pantry & produce
+RBT-202510-005,2025-10-20,Natures Basket Organic & Licious,Uncategorised,6109.0,UPI-GPay,Household pantry & produce
+RBT-202510-006,2025-10-06,EatClub Box8 Weekday Meals,Food & Cafes,2911.0,UPI-GPay,Dining & coffee outings
+RBT-202510-007,2025-10-13,Haldirams Family Weekend Dining,Food & Cafes,3555.0,HDFC-CC,Dining & coffee outings
+RBT-202510-008,2025-10-20,Chai Point & Barista Espresso,Food & Cafes,1503.0,UPI-PhonePe,Dining & coffee outings
+RBT-202510-009,2025-10-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3081.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202510-010,2025-10-31 23:59:59,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,2099.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202510-011,2025-10-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,4188.0,HDFC-CC,City fuel & expressway toll
+RBT-202510-012,2025-10-19,BluSmart EV Airport Cab & Namma Metro,,2290.0,UPI-GPay,Office & airport transit
+RBT-202510-013,2025-10-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,15892.0,HDFC-CC,Personal gadgets & accessories
+RBT-202510-014,2025-10-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,10084.0,ICICI-DC,Apparel & home upgrades
+RBT-202510-015,2025-10-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,2247.0,ICICI-DC,Preventive health consultation
+RBT-202510-016,2025-10-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,1638.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202510-017,2025-10-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,8271.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202510-018,2025-10-31,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,5319.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202510-019,2025-10-26,EatClub Box8 - Missing Item Reversal,Food & Cafes,-857.0,UPI-GPay,Merchant reversal credit
+RBT-202510-020,2025-10-27,Agoda Boutique Resort - Cashback Credit,Travel & Leisure,-2284.0,HDFC-CC,Seasonal booking reversal credit
+RBT-202511-001,2025-11-01 00:00:00,MyGate Rent Transfer - Koramangala Flat,Home & Rent,26500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202511-002,2025-11-05,Prestige RWA Society Maintenance,Home & Rent,2950.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202511-003,2025-11-04,Reliance Fresh Signature Basket,Supermarket & Staples,5414.0,UPI-PhonePe,Household pantry & produce
+RBT-202511-004,2025-11-12,JioMart Daily Essentials Bulk,Supermarket & Staples,4242.0,ICICI-DC,Household pantry & produce
+RBT-202511-005,2025-11-20,Natures Basket Organic & Licious,   ,4179.0,UPI-GPay,Household pantry & produce
+RBT-202511-006,2025-11-06,EatClub Box8 Weekday Meals,Food & Cafes,2359.0,UPI-GPay,Dining & coffee outings
+RBT-202511-007,2025-11-13,Haldirams Family Weekend Dining,Food & Cafes,3246.0,HDFC-CC,Dining & coffee outings
+RBT-202511-008,2025-11-20,Chai Point & Barista Espresso,Food & Cafes,1833.0,UPI-PhonePe,Dining & coffee outings
+RBT-202511-009,2025-11-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3114.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202511-010,2025-11-30,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,1949.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202511-011,2025-11-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,4029.0,HDFC-CC,City fuel & expressway toll
+RBT-202511-012,2025-11-19,BluSmart EV Airport Cab & Namma Metro,Commute & Fuel,2328.0,UPI-GPay,Office & airport transit
+RBT-202511-013,2025-11-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,6939.0,HDFC-CC,Personal gadgets & accessories
+RBT-202511-014,2025-11-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,5723.0,ICICI-DC,Apparel & home upgrades
+RBT-202511-015,2025-11-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,2012.0,ICICI-DC,Preventive health consultation
+RBT-202511-016,2025-11-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,1919.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202511-017,2025-11-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,4863.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202511-018,2025-11-30,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,2337.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202511-019,2025-11-26,Tata Cliq Electronics - Partial Order Refund,Retail & Apparel,-1288.0,HDFC-CC,Merchant reversal credit
+RBT-202511-020,2025-11-25,Local Peer Settlement #202511,NULL,1481.0,UPI-PhonePe,Unlabelled manual transfer awaiting audit
+RBT-202511-009-DUP,2025-11-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3114.0,NACH-AutoPay,Duplicate payment gateway webhook retry
+RBT-202512-001,2025-12-01,MyGate Rent Transfer - Koramangala Flat,Home & Rent,26500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202512-002,2025-12-05,Prestige RWA Society Maintenance,Home & Rent,3400.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202512-003,2025-12-04,Reliance Fresh Signature Basket,Supermarket & Staples,4568.0,UPI-PhonePe,Household pantry & produce
+RBT-202512-004,2025-12-12,JioMart Daily Essentials Bulk,Supermarket & Staples,5080.0,ICICI-DC,Household pantry & produce
+RBT-202512-005,2025-12-20,Natures Basket Organic & Licious,N/A,4479.0,UPI-GPay,Household pantry & produce
+RBT-202512-006,2025-12-06,EatClub Box8 Weekday Meals,Food & Cafes,3062.0,UPI-GPay,Dining & coffee outings
+RBT-202512-007,2025-12-13,Haldirams Family Weekend Dining,Food & Cafes,3257.0,HDFC-CC,Dining & coffee outings
+RBT-202512-008,2025-12-20,Chai Point & Barista Espresso,Food & Cafes,2397.0,UPI-PhonePe,Dining & coffee outings
+RBT-202512-009,2025-12-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,2833.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202512-010,2025-12-31 23:59:59,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,1949.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202512-011,2025-12-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,4068.0,HDFC-CC,City fuel & expressway toll
+RBT-202512-012,2025-12-19,BluSmart EV Airport Cab & Namma Metro,uncategorized,3266.0,UPI-GPay,Office & airport transit
+RBT-202512-013,2025-12-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,7363.0,HDFC-CC,Personal gadgets & accessories
+RBT-202512-014,2025-12-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,5561.0,ICICI-DC,Apparel & home upgrades
+RBT-202512-015,2025-12-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,1696.0,ICICI-DC,Preventive health consultation
+RBT-202512-016,2025-12-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,2262.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202512-017,2025-12-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,11953.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202512-018,2025-12-31,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,7995.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202512-019,2025-12-26,Vistara Air India - Fare Difference Refund,Travel & Leisure,-1459.0,HDFC-CC,Merchant reversal credit
+RBT-202512-020,2025-12-27,Agoda Boutique Resort - Cashback Credit,Travel & Leisure,-1140.0,HDFC-CC,Seasonal booking reversal credit
+RBT-202601-001,2026-01-01,MyGate Rent Transfer - Koramangala Flat,Home & Rent,27500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202601-002,2026-01-05,Prestige RWA Society Maintenance,Home & Rent,3100.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202601-003,2026-01-04,Reliance Fresh Signature Basket,Supermarket & Staples,5644.0,UPI-PhonePe,Household pantry & produce
+RBT-202601-004,2026-01-12,JioMart Daily Essentials Bulk,Supermarket & Staples,4572.0,ICICI-DC,Household pantry & produce
+RBT-202601-005,2026-01-20,Natures Basket Organic & Licious,Unknown,4209.0,UPI-GPay,Household pantry & produce
+RBT-202601-006,2026-01-06,EatClub Box8 Weekday Meals,Food & Cafes,2562.0,UPI-GPay,Dining & coffee outings
+RBT-202601-007,2026-01-13,Haldirams Family Weekend Dining,Food & Cafes,3437.0,HDFC-CC,Dining & coffee outings
+RBT-202601-008,2026-01-20,Chai Point & Barista Espresso,Food & Cafes,1601.0,UPI-PhonePe,Dining & coffee outings
+RBT-202601-009,2026-01-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,2825.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202601-010,2026-01-31,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,1949.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202601-011,2026-01-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,4295.0,HDFC-CC,City fuel & expressway toll
+RBT-202601-012,2026-01-19,BluSmart EV Airport Cab & Namma Metro,Uncategorised,3261.0,UPI-GPay,Office & airport transit
+RBT-202601-013,2026-01-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,6202.0,HDFC-CC,Personal gadgets & accessories
+RBT-202601-014,2026-01-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,5019.0,ICICI-DC,Apparel & home upgrades
+RBT-202601-015,2026-01-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,2280.0,ICICI-DC,Preventive health consultation
+RBT-202601-016,2026-01-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,1673.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202601-017,2026-01-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,7031.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202601-018,2026-01-31,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,2708.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202601-019,2026-01-26,Nykaa Fashion - Size Exchange Return Credit,Retail & Apparel,-1649.0,ICICI-DC,Merchant reversal credit
+RBT-202601-020,2026-01-21,Reliance Fresh Weekend Top-Up,Supermarket & Staples,1438.0,UPI-PhonePe,Mid-month fresh produce restock
+RBT-202601-009-DUP,2026-01-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,2825.0,NACH-AutoPay,Duplicate payment gateway webhook retry
+RBT-202602-001,2026-02-01,MyGate Rent Transfer - Koramangala Flat,Home & Rent,27500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202602-002,2026-02-05,Prestige RWA Society Maintenance,Home & Rent,2950.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202602-003,2026-02-04,Reliance Fresh Signature Basket,Supermarket & Staples,4869.0,UPI-PhonePe,Household pantry & produce
+RBT-202602-004,2026-02-12,JioMart Daily Essentials Bulk,Supermarket & Staples,3999.0,ICICI-DC,Household pantry & produce
+RBT-202602-005,2026-02-20,Natures Basket Organic & Licious,,4454.0,UPI-GPay,Household pantry & produce
+RBT-202602-006,2026-02-06,EatClub Box8 Weekday Meals,Food & Cafes,2258.0,UPI-GPay,Dining & coffee outings
+RBT-202602-007,2026-02-13,Haldirams Family Weekend Dining,Food & Cafes,2322.0,HDFC-CC,Dining & coffee outings
+RBT-202602-008,2026-02-20,Chai Point & Barista Espresso,Food & Cafes,1593.0,UPI-PhonePe,Dining & coffee outings
+RBT-202602-009,2026-02-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3113.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202602-010,2026-02-28 23:59:59,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,2099.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202602-011,2026-02-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,4297.0,HDFC-CC,City fuel & expressway toll
+RBT-202602-012,2026-02-19,BluSmart EV Airport Cab & Namma Metro,Commute & Fuel,2563.0,UPI-GPay,Office & airport transit
+RBT-202602-013,2026-02-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,5958.0,HDFC-CC,Personal gadgets & accessories
+RBT-202602-014,2026-02-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,4198.0,ICICI-DC,Apparel & home upgrades
+RBT-202602-015,2026-02-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,1955.0,ICICI-DC,Preventive health consultation
+RBT-202602-016,2026-02-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,2039.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202602-017,2026-02-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,4867.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202602-018,2026-02-28,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,2861.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202602-019,2026-02-26,EatClub Box8 - Missing Item Reversal,Food & Cafes,-839.0,UPI-GPay,Merchant reversal credit
+RBT-202602-020,2026-02-25,Local Peer Settlement #202602,   ,1087.0,UPI-PhonePe,Unlabelled manual transfer awaiting audit
+RBT-202603-001,2026-03-01 00:00:00,MyGate Rent Transfer - Koramangala Flat,Home & Rent,27500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202603-002,2026-03-05,Prestige RWA Society Maintenance,Home & Rent,3250.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202603-003,2026-03-04,Reliance Fresh Signature Basket,Supermarket & Staples,4328.0,UPI-PhonePe,Household pantry & produce
+RBT-202603-004,2026-03-12,JioMart Daily Essentials Bulk,Supermarket & Staples,4922.0,ICICI-DC,Household pantry & produce
+RBT-202603-005,2026-03-20,Natures Basket Organic & Licious,NULL,4522.0,UPI-GPay,Household pantry & produce
+RBT-202603-006,2026-03-06,EatClub Box8 Weekday Meals,Food & Cafes,2533.0,UPI-GPay,Dining & coffee outings
+RBT-202603-007,2026-03-13,Haldirams Family Weekend Dining,Food & Cafes,2752.0,HDFC-CC,Dining & coffee outings
+RBT-202603-008,2026-03-20,Chai Point & Barista Espresso,Food & Cafes,1566.0,UPI-PhonePe,Dining & coffee outings
+RBT-202603-009,2026-03-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3021.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202603-010,2026-03-31 23:59:59,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,1799.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202603-011,2026-03-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,4774.0,HDFC-CC,City fuel & expressway toll
+RBT-202603-012,2026-03-19,BluSmart EV Airport Cab & Namma Metro,N/A,3007.0,UPI-GPay,Office & airport transit
+RBT-202603-013,2026-03-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,10930.0,HDFC-CC,Personal gadgets & accessories
+RBT-202603-014,2026-03-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,9666.0,ICICI-DC,Apparel & home upgrades
+RBT-202603-015,2026-03-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,2926.0,ICICI-DC,Preventive health consultation
+RBT-202603-016,2026-03-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,1414.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202603-017,2026-03-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,10903.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202603-018,2026-03-31,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,5253.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202603-019,2026-03-26,Tata Cliq Electronics - Partial Order Refund,Retail & Apparel,-2337.0,HDFC-CC,Merchant reversal credit
+RBT-202603-020,2026-03-27,Agoda Boutique Resort - Cashback Credit,Travel & Leisure,-1136.0,HDFC-CC,Seasonal booking reversal credit
+RBT-202603-009-DUP,2026-03-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3021.0,NACH-AutoPay,Duplicate payment gateway webhook retry
+RBT-202604-001,2026-04-01,MyGate Rent Transfer - Koramangala Flat,Home & Rent,27500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202604-002,2026-04-05,Prestige RWA Society Maintenance,Home & Rent,2950.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202604-003,2026-04-04,Reliance Fresh Signature Basket,Supermarket & Staples,5300.0,UPI-PhonePe,Household pantry & produce
+RBT-202604-004,2026-04-12,JioMart Daily Essentials Bulk,Supermarket & Staples,4486.0,ICICI-DC,Household pantry & produce
+RBT-202604-005,2026-04-20,Natures Basket Organic & Licious,uncategorized,4155.0,UPI-GPay,Household pantry & produce
+RBT-202604-006,2026-04-06,EatClub Box8 Weekday Meals,Food & Cafes,2089.0,UPI-GPay,Dining & coffee outings
+RBT-202604-007,2026-04-13,Haldirams Family Weekend Dining,Food & Cafes,2360.0,HDFC-CC,Dining & coffee outings
+RBT-202604-008,2026-04-20,Chai Point & Barista Espresso,Food & Cafes,1892.0,UPI-PhonePe,Dining & coffee outings
+RBT-202604-009,2026-04-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3415.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202604-010,2026-04-30,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,2099.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202604-011,2026-04-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,4795.0,HDFC-CC,City fuel & expressway toll
+RBT-202604-012,2026-04-19,BluSmart EV Airport Cab & Namma Metro,Unknown,2689.0,UPI-GPay,Office & airport transit
+RBT-202604-013,2026-04-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,5614.0,HDFC-CC,Personal gadgets & accessories
+RBT-202604-014,2026-04-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,4922.0,ICICI-DC,Apparel & home upgrades
+RBT-202604-015,2026-04-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,1800.0,ICICI-DC,Preventive health consultation
+RBT-202604-016,2026-04-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,2032.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202604-017,2026-04-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,6620.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202604-018,2026-04-30,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,4055.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202604-019,2026-04-26,Vistara Air India - Fare Difference Refund,Travel & Leisure,-2534.0,HDFC-CC,Merchant reversal credit
+RBT-202604-020,2026-04-21,Reliance Fresh Weekend Top-Up,Supermarket & Staples,1670.0,UPI-PhonePe,Mid-month fresh produce restock
+RBT-202605-001,2026-05-01,MyGate Rent Transfer - Koramangala Flat,Home & Rent,27500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202605-002,2026-05-05,Prestige RWA Society Maintenance,Home & Rent,3100.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202605-003,2026-05-04,Reliance Fresh Signature Basket,Supermarket & Staples,4760.0,UPI-PhonePe,Household pantry & produce
+RBT-202605-004,2026-05-12,JioMart Daily Essentials Bulk,Supermarket & Staples,3968.0,ICICI-DC,Household pantry & produce
+RBT-202605-005,2026-05-20,Natures Basket Organic & Licious,Uncategorised,4480.0,UPI-GPay,Household pantry & produce
+RBT-202605-006,2026-05-06,EatClub Box8 Weekday Meals,Food & Cafes,2482.0,UPI-GPay,Dining & coffee outings
+RBT-202605-007,2026-05-13,Haldirams Family Weekend Dining,Food & Cafes,2852.0,HDFC-CC,Dining & coffee outings
+RBT-202605-008,2026-05-20,Chai Point & Barista Espresso,Food & Cafes,2100.0,UPI-PhonePe,Dining & coffee outings
+RBT-202605-009,2026-05-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3847.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202605-010,2026-05-31,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,2099.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202605-011,2026-05-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,3922.0,HDFC-CC,City fuel & expressway toll
+RBT-202605-012,2026-05-19,BluSmart EV Airport Cab & Namma Metro,Commute & Fuel,2505.0,UPI-GPay,Office & airport transit
+RBT-202605-013,2026-05-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,7837.0,HDFC-CC,Personal gadgets & accessories
+RBT-202605-014,2026-05-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,5841.0,ICICI-DC,Apparel & home upgrades
+RBT-202605-015,2026-05-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,2732.0,ICICI-DC,Preventive health consultation
+RBT-202605-016,2026-05-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,2106.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202605-017,2026-05-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,10385.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202605-018,2026-05-31,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,5131.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202605-019,2026-05-26,Nykaa Fashion - Size Exchange Return Credit,Retail & Apparel,-1190.0,ICICI-DC,Merchant reversal credit
+RBT-202605-020,2026-05-27,Agoda Boutique Resort - Cashback Credit,Travel & Leisure,-1923.0,HDFC-CC,Seasonal booking reversal credit
+RBT-202606-001,2026-06-01 00:00:00,MyGate Rent Transfer - Koramangala Flat,Home & Rent,27500.0,NACH-AutoPay,Monthly residential lease debit
+RBT-202606-002,2026-06-05,Prestige RWA Society Maintenance,Home & Rent,2950.0,UPI-GPay,Quarterly/monthly facility upkeep
+RBT-202606-003,2026-06-04,Reliance Fresh Signature Basket,Supermarket & Staples,4816.0,UPI-PhonePe,Household pantry & produce
+RBT-202606-004,2026-06-12,JioMart Daily Essentials Bulk,Supermarket & Staples,4563.0,ICICI-DC,Household pantry & produce
+RBT-202606-005,2026-06-20,Natures Basket Organic & Licious,,3612.0,UPI-GPay,Household pantry & produce
+RBT-202606-006,2026-06-06,EatClub Box8 Weekday Meals,Food & Cafes,2595.0,UPI-GPay,Dining & coffee outings
+RBT-202606-007,2026-06-13,Haldirams Family Weekend Dining,Food & Cafes,3164.0,HDFC-CC,Dining & coffee outings
+RBT-202606-008,2026-06-20,Chai Point & Barista Espresso,Food & Cafes,1829.0,UPI-PhonePe,Dining & coffee outings
+RBT-202606-009,2026-06-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3424.0,NACH-AutoPay,Auto-debited utility statement
+RBT-202606-010,2026-06-30 23:59:59,JioFiber 300Mbps Broadband & Vi Postpaid,Bills & Recharge,1949.0,UPI-PhonePe,Month-end telecom billing cutoff
+RBT-202606-011,2026-06-09,IndianOil XP95 Petrol & Paytm FASTag,Commute & Fuel,4352.0,HDFC-CC,City fuel & expressway toll
+RBT-202606-012,2026-06-19,BluSmart EV Airport Cab & Namma Metro,   ,2444.0,UPI-GPay,Office & airport transit
+RBT-202606-013,2026-06-14,Tata Cliq Electronics & Reliance Digital,Retail & Apparel,5651.0,HDFC-CC,Personal gadgets & accessories
+RBT-202606-014,2026-06-22,Nykaa Fashion & IKEA Home Essentials,Retail & Apparel,5469.0,ICICI-DC,Apparel & home upgrades
+RBT-202606-015,2026-06-16,Max Healthcare OPD & Tata 1mg Lab Panel,Medical & Wellness,2068.0,ICICI-DC,Preventive health consultation
+RBT-202606-016,2026-06-24,PharmEasy Prescription & Fitpass Pass,Medical & Wellness,1303.0,UPI-PhonePe,Wellness & pharmacy refill
+RBT-202606-017,2026-06-18,Vistara Air India Flight & Agoda Resort,Travel & Leisure,5252.0,HDFC-CC,Domestic flight / weekend stay
+RBT-202606-018,2026-06-30,PVR Inox Luxe & Apple One Bundle,Travel & Leisure,2688.0,UPI-GPay,Month-end entertainment & streaming
+RBT-202606-019,2026-06-26,EatClub Box8 - Missing Item Reversal,Food & Cafes,-615.0,UPI-GPay,Merchant reversal credit
+RBT-202606-020,2026-06-21,Reliance Fresh Weekend Top-Up,Supermarket & Staples,2097.0,UPI-PhonePe,Mid-month fresh produce restock
+RBT-202606-009-DUP,2026-06-11,Tata Power Electricity & Mahanagar Gas,Bills & Recharge,3424.0,NACH-AutoPay,Duplicate payment gateway webhook retry

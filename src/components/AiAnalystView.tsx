@@ -308,7 +308,7 @@ export function AiAnalystView({
           <button
             type="submit"
             disabled={deepLoading}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-xs font-semibold text-white hover:bg-cyan-500 disabled:opacity-50 transition-colors whitespace-nowrap"
           >
             {deepLoading ? 'Analyzing with High Thinking...' : 'Run Deep Budget Audit'}
           </button>

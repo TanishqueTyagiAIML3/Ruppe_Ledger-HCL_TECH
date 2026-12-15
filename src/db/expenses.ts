@@ -11,6 +11,27 @@ import {
   runCleaningPipeline,
 } from '../utils/expensePipeline.ts';
 
+const LEGACY_CATEGORY_MAP: Record<string, ExpenseCategory> = {
+  Rent: 'Home & Rent',
+  'Housing & Rent': 'Home & Rent',
+  Groceries: 'Supermarket & Staples',
+  Dining: 'Food & Cafes',
+  'Dining & Food': 'Food & Cafes',
+  Utilities: 'Bills & Recharge',
+  'Utilities & Bills': 'Bills & Recharge',
+  Transport: 'Commute & Fuel',
+  'Transport & Fuel': 'Commute & Fuel',
+  Shopping: 'Retail & Apparel',
+  Healthcare: 'Medical & Wellness',
+  Entertainment: 'Travel & Leisure',
+  'Entertainment & Travel': 'Travel & Leisure',
+};
+
+function normalizeStoredCategory(raw: string): ExpenseCategory {
+  if (isValidCategory(raw)) return raw;
+  return LEGACY_CATEGORY_MAP[raw] ?? 'Uncategorised';
+}
+
 export async function getOrSeedUserLedger(userId: number): Promise<{
   expenses: ExpenseRecord[];
   budgets: MonthlyBudgetRecord[];
@@ -26,7 +47,11 @@ export async function getOrSeedUserLedger(userId: number): Promise<{
     ]);
 
     let finalBudgets = existingBudgets;
-    if (finalBudgets.length === 0) {
+    const hasLegacyBudgets = finalBudgets.some((b) => !isValidCategory(b.category));
+    if (finalBudgets.length === 0 || hasLegacyBudgets) {
+      if (hasLegacyBudgets) {
+        await db.delete(monthlyBudgets).where(eq(monthlyBudgets.userId, userId));
+      }
       await db
         .insert(monthlyBudgets)
         .values(
@@ -44,7 +69,17 @@ export async function getOrSeedUserLedger(userId: number): Promise<{
     }
 
     let finalExpenses = existingExpenses;
-    if (finalExpenses.length === 0) {
+    const seedRows = finalExpenses.filter((r) => r.source !== 'manual');
+    const hasLegacySeed =
+      seedRows.length > 0 &&
+      (seedRows.some((r) => !isValidCategory(r.category)) || seedRows.length !== 240);
+
+    if (finalExpenses.length === 0 || hasLegacySeed) {
+      if (hasLegacySeed) {
+        await db
+          .delete(expenses)
+          .where(and(eq(expenses.userId, userId), eq(expenses.source, 'seed')));
+      }
       const audit = runCleaningPipeline(generateRawExpensesDataset());
       const seedPayload = audit.cleanedRows.map((row) => ({
         userId,
@@ -67,23 +102,33 @@ export async function getOrSeedUserLedger(userId: number): Promise<{
         .orderBy(desc(expenses.txDate), desc(expenses.id));
     }
 
+    // Merge DB budgets (mapping any legacy names) with DEFAULT_MONTHLY_BUDGETS so every category has a ceiling
+    const mergedBudgetMap = new Map<ExpenseCategory, number>(
+      DEFAULT_MONTHLY_BUDGETS.map((b) => [b.category, b.monthlyLimit])
+    );
+    for (const b of finalBudgets) {
+      const normalizedCat = normalizeStoredCategory(b.category);
+      const limit = Number(b.monthlyLimit);
+      if (Number.isFinite(limit) && limit >= 0) {
+        mergedBudgetMap.set(normalizedCat, limit);
+      }
+    }
+
     return {
       expenses: finalExpenses.map((row) => ({
         id: row.id,
         txDate: row.txDate,
         description: row.description,
-        category: isValidCategory(row.category) ? row.category : 'Shopping',
+        category: normalizeStoredCategory(row.category),
         amount: Number(row.amount),
         isRefund: Boolean(row.isRefund),
         wasUncategorised: Boolean(row.wasUncategorised),
         source: row.source === 'manual' ? 'manual' : 'seed',
       })),
-      budgets: finalBudgets
-        .filter((b) => isValidCategory(b.category))
-        .map((b) => ({
-          category: b.category as ExpenseCategory,
-          monthlyLimit: Number(b.monthlyLimit),
-        })),
+      budgets: DEFAULT_MONTHLY_BUDGETS.map((b) => ({
+        category: b.category,
+        monthlyLimit: mergedBudgetMap.get(b.category) ?? b.monthlyLimit,
+      })),
     };
   } catch (error) {
     console.error('Database ledger query failed:', error);

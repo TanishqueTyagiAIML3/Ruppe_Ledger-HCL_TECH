@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_MONTHLY_BUDGETS,
-  categoriseDescription,
   generateRawExpensesDataset,
+  resolveMerchantCategory,
   runCleaningPipeline,
+  runFilteredCleaningPipeline,
 } from './expensePipeline.ts';
 import {
   computeCategoryBreakdown,
@@ -16,29 +17,33 @@ import {
   validateExpenseInput,
 } from './analytics.ts';
 
-test('deterministic 12-month INR dataset contains ~500 rows and all deliberate edge cases', () => {
+test('deterministic 12-month INR dataset contains 246 raw -> 240 cleaned rows and all Project No. 9 edge cases', () => {
   const raw = generateRawExpensesDataset();
-  assert.ok(raw.length >= 490 && raw.length <= 560, `Expected ~500 rows, got ${raw.length}`);
+  assert.equal(raw.length, 246, `Expected 246 raw rows, got ${raw.length}`);
 
   const audit = runCleaningPipeline(raw);
-  assert.ok(audit.duplicatesRemoved >= 10, 'Expected deliberate duplicates removed');
-  assert.ok(audit.autoCategorisedCount >= 20, 'Expected uncategorised rows auto-categorised');
-  assert.ok(audit.refundCount >= 12, 'Expected negative refund entries preserved');
+  assert.equal(audit.cleanedRowCount, 240, 'Expected 240 cleaned rows after 6 duplicate removals');
+  assert.equal(audit.duplicatesRemoved, 6, 'Expected 6 exact duplicates removed');
+  assert.equal(audit.autoCategorisedCount, 23, 'Expected 23 dirty/uncategorised rows handled');
+  assert.equal(audit.refundCount, 16, 'Expected 16 negative refund entries preserved');
+  assert.equal(audit.totalRefundValue, 26663, 'Expected ₹26,663 total refund credits');
   assert.equal(audit.totalVariance, 0, 'Monthly reconciliation variance must be exact 0.00');
 
-  // Verify month-end boundary dates (31st Jan, 28th Feb, 31st Mar)
-  assert.ok(audit.monthEndBoundaryDates.includes('2026-01-31'));
+  // Verify month-end boundary dates (including non-leap 2026-02-28 and 12/12 coverage)
+  assert.equal(audit.monthEndBoundaryDates.length, 12);
+  assert.ok(audit.monthEndBoundaryDates.includes('2025-07-31'));
   assert.ok(audit.monthEndBoundaryDates.includes('2026-02-28'));
-  assert.ok(audit.monthEndBoundaryDates.includes('2026-03-31'));
+  assert.ok(audit.monthEndBoundaryDates.includes('2026-06-30'));
 });
 
-test('keyword auto-categoriser accurately maps Indian merchants', () => {
-  assert.equal(categoriseDescription('Swiggy Late Night Biryani'), 'Dining & Food');
-  assert.equal(categoriseDescription('BigBasket Weekly Fruits'), 'Groceries');
-  assert.equal(categoriseDescription('BESCOM Monthly Electricity'), 'Utilities & Bills');
-  assert.equal(categoriseDescription('Uber Ride to Airport'), 'Transport & Fuel');
-  assert.equal(categoriseDescription('Apollo Pharmacy Order'), 'Healthcare');
-  assert.equal(categoriseDescription('IndiGo Flight BLR to DEL'), 'Entertainment & Travel');
+test('keyword auto-categoriser accurately maps Ruppes_Budget_Tracker Indian merchants and defaults opaque transfers', () => {
+  assert.equal(resolveMerchantCategory('EatClub Box8 Weekday Meals'), 'Food & Cafes');
+  assert.equal(resolveMerchantCategory('Reliance Fresh Signature Basket'), 'Supermarket & Staples');
+  assert.equal(resolveMerchantCategory('Tata Power Electricity & Mahanagar Gas'), 'Bills & Recharge');
+  assert.equal(resolveMerchantCategory('BluSmart EV Airport Cab & Namma Metro'), 'Commute & Fuel');
+  assert.equal(resolveMerchantCategory('PharmEasy Prescription & Fitpass Pass'), 'Medical & Wellness');
+  assert.equal(resolveMerchantCategory('Vistara Air India Flight & Agoda Resort'), 'Travel & Leisure');
+  assert.equal(resolveMerchantCategory('Local Peer Settlement #202602'), 'Uncategorised');
 });
 
 test('KPI calculations handle positive spend, negative refunds, and budget breaches accurately', () => {
@@ -46,9 +51,9 @@ test('KPI calculations handle positive spend, negative refunds, and budget breac
     {
       id: 1,
       txDate: '2026-03-05',
-      description: 'Swiggy Order',
-      category: 'Dining & Food' as const,
-      amount: 5000,
+      description: 'EatClub Box8 Order',
+      category: 'Food & Cafes' as const,
+      amount: 6000,
       isRefund: false,
       wasUncategorised: false,
       source: 'seed' as const,
@@ -56,9 +61,9 @@ test('KPI calculations handle positive spend, negative refunds, and budget breac
     {
       id: 2,
       txDate: '2026-03-14',
-      description: 'Zomato Party',
-      category: 'Dining & Food' as const,
-      amount: 3000,
+      description: 'Haldirams Family Dining',
+      category: 'Food & Cafes' as const,
+      amount: 3500,
       isRefund: false,
       wasUncategorised: false,
       source: 'seed' as const,
@@ -66,8 +71,8 @@ test('KPI calculations handle positive spend, negative refunds, and budget breac
     {
       id: 3,
       txDate: '2026-03-16',
-      description: 'Swiggy Refund',
-      category: 'Dining & Food' as const,
+      description: 'EatClub Refund',
+      category: 'Food & Cafes' as const,
       amount: -1000,
       isRefund: true,
       wasUncategorised: false,
@@ -75,41 +80,41 @@ test('KPI calculations handle positive spend, negative refunds, and budget breac
     },
   ];
 
-  // Net spend for Dining & Food in 2026-03 = 5000 + 3000 - 1000 = 7000 > budget 6500 -> 1 breach
+  // Net spend for Food & Cafes in 2026-03 = 6000 + 3500 - 1000 = 8500 > budget 8000 -> 1 breach
   const kpis = computeKpis(sample, DEFAULT_MONTHLY_BUDGETS, {
     month: '2026-03',
     category: 'ALL',
   });
-  assert.equal(kpis.totalSpend, 8000);
+  assert.equal(kpis.totalSpend, 9500);
   assert.equal(kpis.totalRefunds, 1000);
-  assert.equal(kpis.netSpend, 7000);
+  assert.equal(kpis.netSpend, 8500);
   assert.equal(kpis.budgetBreachCount, 1);
 
   const breakdown = computeCategoryBreakdown(sample, DEFAULT_MONTHLY_BUDGETS, {
     month: '2026-03',
-    category: 'Dining & Food',
+    category: 'Food & Cafes',
   });
   assert.equal(breakdown.length, 1);
   assert.equal(breakdown[0].isBreach, true);
   assert.equal(breakdown[0].variance, 500);
 
-  const trend = computeMonthlyTrend(sample, DEFAULT_MONTHLY_BUDGETS, 'Dining & Food');
+  const trend = computeMonthlyTrend(sample, DEFAULT_MONTHLY_BUDGETS, 'Food & Cafes');
   assert.equal(trend.length, 1);
-  assert.equal(trend[0].netSpend, 7000);
+  assert.equal(trend[0].netSpend, 8500);
 });
 
 test('filterExpenses filters cleanly by month, category, and search query', () => {
   const audit = runCleaningPipeline(generateRawExpensesDataset());
-  const marchDining = filterExpenses(audit.cleanedRows, {
+  const marchFood = filterExpenses(audit.cleanedRows, {
     month: '2026-03',
-    category: 'Dining & Food',
-    search: 'Swiggy',
+    category: 'Food & Cafes',
+    search: 'EatClub',
   });
-  assert.ok(marchDining.length > 0);
-  for (const row of marchDining) {
+  assert.ok(marchFood.length > 0);
+  for (const row of marchFood) {
     assert.ok(row.txDate.startsWith('2026-03'));
-    assert.equal(row.category, 'Dining & Food');
-    assert.ok(row.description.toLowerCase().includes('swiggy'));
+    assert.equal(row.category, 'Food & Cafes');
+    assert.ok(row.description.toLowerCase().includes('eatclub'));
   }
 });
 
@@ -127,9 +132,9 @@ test('validateExpenseInput rejects empty/invalid inputs and accepts valid INR tr
   assert.ok(emptyFail.errors.amount);
 
   const validPass = validateExpenseInput({
-    txDate: '2026-11-28',
-    description: 'Blue Tokai Coffee Roasters',
-    category: 'Dining & Food',
+    txDate: '2026-06-28',
+    description: 'Chai Point & Barista Espresso',
+    category: 'Food & Cafes',
     amount: '1850',
     isRefund: false,
   });
@@ -138,9 +143,9 @@ test('validateExpenseInput rejects empty/invalid inputs and accepts valid INR tr
   assert.equal(validPass.parsed?.isRefund, false);
 
   const refundPass = validateExpenseInput({
-    txDate: '2026-11-28',
-    description: 'Amazon Return Refund',
-    category: 'Shopping',
+    txDate: '2026-06-28',
+    description: 'Tata Cliq Partial Refund',
+    category: 'Retail & Apparel',
     amount: '1200',
     isRefund: true,
   });
@@ -152,67 +157,112 @@ test('validateExpenseInput rejects empty/invalid inputs and accepts valid INR tr
 test('getHighUtilizationCategories flags >=80% warning and >100% breach sorted descending', () => {
   const sampleBreakdown = [
     {
-      category: 'Healthcare' as const,
-      grossSpend: 3000,
+      category: 'Medical & Wellness' as const,
+      grossSpend: 3500,
       refunds: 0,
-      netSpend: 3000,
-      budget: 3800,
-      variance: -800,
-      utilizationPct: 78.9,
+      netSpend: 3500,
+      budget: 4500,
+      variance: -1000,
+      utilizationPct: 77.8,
       isBreach: false,
       sharePct: 10,
       txCount: 2,
     },
     {
-      category: 'Housing & Rent' as const,
-      grossSpend: 25200,
+      category: 'Home & Rent' as const,
+      grossSpend: 27000,
       refunds: 0,
-      netSpend: 25200,
-      budget: 28000,
-      variance: -2800,
+      netSpend: 27000,
+      budget: 30000,
+      variance: -3000,
       utilizationPct: 90,
       isBreach: false,
       sharePct: 50,
       txCount: 2,
     },
     {
-      category: 'Dining & Food' as const,
-      grossSpend: 7150,
+      category: 'Food & Cafes' as const,
+      grossSpend: 8800,
       refunds: 0,
-      netSpend: 7150,
-      budget: 6500,
-      variance: 650,
+      netSpend: 8800,
+      budget: 8000,
+      variance: 800,
       utilizationPct: 110,
       isBreach: true,
       sharePct: 40,
-      txCount: 8,
+      txCount: 4,
     },
   ];
 
   const alerts = getHighUtilizationCategories(sampleBreakdown, 80);
   assert.equal(alerts.length, 2);
-  assert.equal(alerts[0].category, 'Dining & Food');
+  assert.equal(alerts[0].category, 'Food & Cafes');
   assert.equal(alerts[0].alertLevel, 'breach');
   assert.equal(alerts[0].remainingBudget, 0);
-  assert.equal(alerts[1].category, 'Housing & Rent');
+  assert.equal(alerts[1].category, 'Home & Rent');
   assert.equal(alerts[1].alertLevel, 'warning');
-  assert.equal(alerts[1].remainingBudget, 2800);
+  assert.equal(alerts[1].remainingBudget, 3000);
 });
 
 test('computeFutureProjection computes exact OLS linear regression slope, R2, and end-of-month estimate', () => {
-  // Exact linear upward sequence: Jan=10000, Feb=12000, Mar=14000, Apr=16000 -> slope=+2000/mo, R2=1.0, next pred=18000
   const synthetic = [
-    { id: 1, txDate: '2026-01-31', description: 'M1', category: 'Shopping' as const, amount: 10000, isRefund: false, wasUncategorised: false, source: 'seed' as const },
-    { id: 2, txDate: '2026-02-28', description: 'M2', category: 'Shopping' as const, amount: 12000, isRefund: false, wasUncategorised: false, source: 'seed' as const },
-    { id: 3, txDate: '2026-03-31', description: 'M3', category: 'Shopping' as const, amount: 14000, isRefund: false, wasUncategorised: false, source: 'seed' as const },
-    { id: 4, txDate: '2026-04-30', description: 'M4', category: 'Shopping' as const, amount: 16000, isRefund: false, wasUncategorised: false, source: 'seed' as const },
+    { id: 1, txDate: '2026-01-31', description: 'M1', category: 'Retail & Apparel' as const, amount: 11000, isRefund: false, wasUncategorised: false, source: 'seed' as const },
+    { id: 2, txDate: '2026-02-28', description: 'M2', category: 'Retail & Apparel' as const, amount: 13000, isRefund: false, wasUncategorised: false, source: 'seed' as const },
+    { id: 3, txDate: '2026-03-31', description: 'M3', category: 'Retail & Apparel' as const, amount: 15000, isRefund: false, wasUncategorised: false, source: 'seed' as const },
+    { id: 4, txDate: '2026-04-30', description: 'M4', category: 'Retail & Apparel' as const, amount: 17000, isRefund: false, wasUncategorised: false, source: 'seed' as const },
   ];
 
-  const projection = computeFutureProjection(synthetic, DEFAULT_MONTHLY_BUDGETS, 'Shopping');
+  const projection = computeFutureProjection(synthetic, DEFAULT_MONTHLY_BUDGETS, 'Retail & Apparel');
   assert.equal(projection.slopePerMonth, 2000);
   assert.equal(projection.rSquared, 1);
-  assert.equal(projection.regressionEstimate, 18000);
+  assert.equal(projection.regressionEstimate, 19000);
   assert.equal(projection.trendDirection, 'rising');
   assert.equal(projection.status, 'over_budget');
   assert.ok(projection.series.length === 5);
 });
+
+test('computeCategoryBreakdown aggregates all 9 categories with exact gross, refund, net, and budget parity', () => {
+  const audit = runCleaningPipeline(generateRawExpensesDataset());
+  const breakdown = computeCategoryBreakdown(audit.cleanedRows, DEFAULT_MONTHLY_BUDGETS, {
+    month: 'ALL',
+    category: 'ALL',
+  });
+
+  assert.equal(breakdown.length, 9);
+  const sumGross = Math.round(breakdown.reduce((s, r) => s + r.grossSpend, 0));
+  const sumRefunds = Math.round(breakdown.reduce((s, r) => s + r.refunds, 0));
+  const sumNet = Math.round(breakdown.reduce((s, r) => s + r.netSpend, 0));
+  const sumBudget = Math.round(breakdown.reduce((s, r) => s + r.budget, 0));
+  const sumTx = breakdown.reduce((s, r) => s + r.txCount, 0);
+
+  assert.equal(sumTx, 240);
+  assert.equal(sumGross, 1122838);
+  assert.equal(sumRefunds, 26663);
+  assert.equal(sumNet, 1096175);
+  assert.equal(sumBudget, 1140000);
+  assert.equal(breakdown.find((r) => r.category === 'Home & Rent')?.isBreach, true);
+  assert.equal(breakdown.find((r) => r.category === 'Uncategorised')?.txCount, 3);
+});
+
+test('runFilteredCleaningPipeline filters ETL audit KPIs and monthly reconciliation by month and category', () => {
+  const raw = generateRawExpensesDataset();
+
+  const aprMedical = runFilteredCleaningPipeline(raw, {
+    month: '2026-04',
+    category: 'Medical & Wellness',
+  });
+  assert.equal(aprMedical.cleanedRowCount, 2);
+  assert.equal(aprMedical.monthlyReconciliation.length, 1);
+  assert.equal(aprMedical.monthlyReconciliation[0].month, '2026-04');
+  assert.equal(aprMedical.totalVariance, 0);
+
+  const retailAll = runFilteredCleaningPipeline(raw, {
+    month: 'ALL',
+    category: 'Retail & Apparel',
+  });
+  assert.equal(retailAll.cleanedRowCount, 30);
+  assert.equal(retailAll.totalRefundValue, 10708);
+  assert.equal(retailAll.totalVariance, 0);
+});
+
+

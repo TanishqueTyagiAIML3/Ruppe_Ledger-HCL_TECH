@@ -23,14 +23,15 @@ import {
 } from '../utils/analytics';
 
 const CATEGORY_PALETTE = [
-  '#38BDF8',
-  '#10B981',
+  '#06B6D4',
+  '#6366F1',
+  '#14B8A6',
   '#F59E0B',
-  '#A78BFA',
-  '#FB7185',
-  '#2DD4BF',
-  '#F97316',
-  '#818CF8',
+  '#F43F5E',
+  '#8B5CF6',
+  '#38BDF8',
+  '#EC4899',
+  '#94A3B8',
 ];
 
 interface OverviewChartsProps {
@@ -38,6 +39,7 @@ interface OverviewChartsProps {
   categoryBreakdown: CategoryBreakdownItem[];
   selectedMonthLabel: string;
   selectedCategory: string;
+  onSelectCategory?: (category: string) => void;
 }
 
 function CustomTrendTooltip({ active, payload, label }: any) {
@@ -151,6 +153,7 @@ export function OverviewCharts({
   categoryBreakdown,
   selectedMonthLabel,
   selectedCategory,
+  onSelectCategory,
 }: OverviewChartsProps) {
   const donutData = categoryBreakdown.filter((c) => c.netSpend > 0);
   const monthlyBudgetLine = monthlyTrend[0]?.budgetTarget ?? 0;
@@ -202,8 +205,8 @@ export function OverviewCharts({
                 >
                   <defs>
                     <linearGradient id="netSpendFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#38BDF8" stopOpacity={0.22} />
-                      <stop offset="95%" stopColor="#38BDF8" stopOpacity={0.01} />
+                      <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.26} />
+                      <stop offset="95%" stopColor="#6366F1" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="#1E293B" strokeDasharray="3 3" vertical={false} />
@@ -237,10 +240,10 @@ export function OverviewCharts({
                   <Area
                     type="monotone"
                     dataKey="netSpend"
-                    stroke="#38BDF8"
+                    stroke="#06B6D4"
                     strokeWidth={2.5}
                     fill="url(#netSpendFill)"
-                    activeDot={{ r: 5, fill: '#38BDF8', stroke: '#0B1120', strokeWidth: 2 }}
+                    activeDot={{ r: 5, fill: '#22D3EE', stroke: '#090D16', strokeWidth: 2 }}
                   />
                   <Line
                     type="monotone"
@@ -313,10 +316,17 @@ export function OverviewCharts({
                     ? `${item.category}: ${item.utilizationPct}% of ${formatINR(item.budget)} limit (Over limit by ${formatINR(item.variance)})`
                     : `${item.category}: ${item.utilizationPct}% of ${formatINR(item.budget)} limit (≥80% threshold warning)`;
 
+                  const isActiveCat = selectedCategory === item.category;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={item.category}
-                      className="flex items-center justify-between gap-2 text-xs"
+                      onClick={() =>
+                        onSelectCategory?.(isActiveCat ? 'ALL' : item.category)
+                      }
+                      className={`w-full flex items-center justify-between gap-2 text-xs rounded-md px-1.5 py-0.5 transition-colors text-left ${
+                        onSelectCategory ? 'cursor-pointer hover:bg-slate-800/70' : ''
+                      } ${isActiveCat ? 'bg-cyan-950/40' : ''}`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span
@@ -351,7 +361,7 @@ export function OverviewCharts({
                           {item.sharePct}%
                         </span>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -436,10 +446,10 @@ export function OverviewCharts({
                       key={entry.category}
                       fill={
                         entry.isBreach
-                          ? '#EF4444'
+                          ? '#F43F5E'
                           : entry.utilizationPct >= 80
                           ? '#F59E0B'
-                          : '#10B981'
+                          : '#14B8A6'
                       }
                     />
                   ))}

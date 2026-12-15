@@ -81,7 +81,7 @@ export function AuthSignInModal({
       <div className="relative w-full max-w-md rounded-2xl border border-slate-800 bg-[#0F172A] shadow-2xl overflow-hidden">
         {/* Subtle top emerald accent hairline */}
         <div
-          className="h-1 w-full bg-gradient-to-r from-emerald-500 via-sky-400 to-emerald-500"
+          className="h-1 w-full bg-gradient-to-r from-cyan-500 via-indigo-400 to-teal-400"
           aria-hidden="true"
         />
 
@@ -99,7 +99,7 @@ export function AuthSignInModal({
         <div className="p-6 sm:p-7">
           {/* Brand Lockup */}
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-emerald-400 font-bold text-xl font-sans shrink-0">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-500/35 bg-cyan-500/10 text-cyan-300 font-bold text-xl font-sans shrink-0">
               ₹
             </div>
             <div>
@@ -107,7 +107,7 @@ export function AuthSignInModal({
                 id="auth-modal-title"
                 className="text-lg font-bold tracking-tight text-slate-100"
               >
-                Sign in to RupeeLedger
+                Sign in to Ruppes_Budget_Tracker
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 Sync your personal INR expense ledger with Google

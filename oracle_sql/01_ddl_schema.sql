@@ -1,177 +1,118 @@
--- ============================================================================
--- Project: RupeeLedger — Personal Expense Tracker & Budget Dashboard
--- Domain : Banking & Finance (Currency: INR ₹)
--- File   : oracle_sql/01_ddl_schema.sql
--- Purpose: Star-schema relational DDL (Dimensions, Facts, Alert Log, Indexes)
--- Target : Oracle Database 19c / 21c / 23ai / Oracle XE / Oracle Live SQL
--- ============================================================================
+-- =============================================================================
+-- Ruppes_Budget_Tracker — Oracle 19c/21c/23ai Star-Schema DDL
+-- =============================================================================
+-- Project No. 9 : Personal Expense Tracker and Budget Dashboard (INR ₹)
+-- Author        : Tanishque Tyagi <tanishque30@gmail.com>
+-- Horizon       : 2025-07-01 to 2026-06-30 (12 Monthly Cycles, 365 Days)
+-- Execution     : @oracle_sql/01_ddl_schema.sql
+-- =============================================================================
 
--- Optional clean re-run block (safely ignores ORA-00942 table/view does not exist)
+-- Clean idempotent drop block for repeatable runs
 BEGIN
   FOR obj IN (
-    SELECT 'VIEW' AS obj_type, view_name AS obj_name
-      FROM user_views
-     WHERE view_name IN ('VW_MONTHLY_BUDGET_PERFORMANCE', 'VW_EDGE_CASE_AUDIT')
-    UNION ALL
-    SELECT 'TABLE', table_name
-      FROM user_tables
-     WHERE table_name IN (
-       'BUDGET_ALERT_LOG',
-       'FACT_EXPENSES',
-       'FACT_MONTHLY_BUDGET',
-       'DIM_MERCHANT',
-       'DIM_CATEGORY',
-       'DIM_DATE'
-     )
+    SELECT table_name FROM user_tables
+    WHERE table_name IN (
+      'RBT_BUDGET_ALERTS', 'RBT_FACT_EXPENSES', 'RBT_FACT_BUDGET',
+      'RBT_DIM_MERCHANT', 'RBT_DIM_CATEGORY', 'RBT_DIM_DATE'
+    )
   ) LOOP
-    IF obj.obj_type = 'VIEW' THEN
-      EXECUTE IMMEDIATE 'DROP VIEW ' || obj.obj_name;
-    ELSE
-      EXECUTE IMMEDIATE 'DROP TABLE ' || obj.obj_name || ' CASCADE CONSTRAINTS PURGE';
-    END IF;
+    EXECUTE IMMEDIATE 'DROP TABLE ' || obj.table_name || ' CASCADE CONSTRAINTS PURGE';
   END LOOP;
 END;
 /
 
--- ----------------------------------------------------------------------------
--- 1. DIM_DATE: Calendar dimension covering 12 monthly cycles (2025-12 to 2026-11)
---    Explicitly flags month-end boundary dates (31 Dec, 31 Jan, 28 Feb, etc.)
--- ----------------------------------------------------------------------------
-CREATE TABLE DIM_DATE (
-  DATE_KEY          NUMBER(8)      NOT NULL,
-  CALENDAR_DATE     DATE           NOT NULL,
-  YEAR_NUM          NUMBER(4)      NOT NULL,
-  MONTH_NUM         NUMBER(2)      NOT NULL,
-  DAY_OF_MONTH      NUMBER(2)      NOT NULL,
-  YEAR_MONTH        VARCHAR2(7)    NOT NULL, -- Format: YYYY-MM
-  MONTH_SHORT_LABEL VARCHAR2(10)   NOT NULL, -- Format: Jan 26
-  QUARTER_LABEL     VARCHAR2(7)    NOT NULL, -- Format: 2026-Q1
-  DAY_NAME          VARCHAR2(12)   NOT NULL,
-  IS_WEEKEND        CHAR(1)        DEFAULT 'N' NOT NULL,
-  IS_MONTH_END      CHAR(1)        DEFAULT 'N' NOT NULL,
-  CONSTRAINT PK_DIM_DATE             PRIMARY KEY (DATE_KEY),
-  CONSTRAINT UQ_DIM_DATE_CAL         UNIQUE (CALENDAR_DATE),
-  CONSTRAINT CHK_DIM_DATE_WEEKEND    CHECK (IS_WEEKEND IN ('Y', 'N')),
-  CONSTRAINT CHK_DIM_DATE_MONTH_END  CHECK (IS_MONTH_END IN ('Y', 'N')),
-  CONSTRAINT CHK_DIM_DATE_MONTH_NUM  CHECK (MONTH_NUM BETWEEN 1 AND 12)
+-- -----------------------------------------------------------------------------
+-- 1. Conformed Date Dimension (Calendar Date Keys — Prevents Midnight UTC Drift)
+-- -----------------------------------------------------------------------------
+CREATE TABLE RBT_DIM_DATE (
+    DATE_KEY        NUMBER(8)     CONSTRAINT PK_RBT_DIM_DATE PRIMARY KEY, -- YYYYMMDD
+    CALENDAR_DATE   DATE          NOT NULL CONSTRAINT UQ_RBT_DIM_DATE_CAL UNIQUE,
+    BILLING_MONTH   VARCHAR2(7)   NOT NULL,                               -- YYYY-MM
+    CALENDAR_YEAR   NUMBER(4)     NOT NULL,
+    CALENDAR_MONTH  NUMBER(2)     NOT NULL CONSTRAINT CHK_RBT_MONTH CHECK (CALENDAR_MONTH BETWEEN 1 AND 12),
+    MONTH_NAME      VARCHAR2(15)  NOT NULL,
+    QUARTER_NUM     NUMBER(1)     NOT NULL CONSTRAINT CHK_RBT_QUARTER CHECK (QUARTER_NUM BETWEEN 1 AND 4),
+    DAY_OF_MONTH    NUMBER(2)     NOT NULL CONSTRAINT CHK_RBT_DOM CHECK (DAY_OF_MONTH BETWEEN 1 AND 31),
+    IS_MONTH_END    CHAR(1)       DEFAULT 'N' NOT NULL CONSTRAINT CHK_RBT_ME CHECK (IS_MONTH_END IN ('Y', 'N')),
+    IS_WEEKEND      CHAR(1)       DEFAULT 'N' NOT NULL CONSTRAINT CHK_RBT_WKND CHECK (IS_WEEKEND IN ('Y', 'N'))
 );
 
--- ----------------------------------------------------------------------------
--- 2. DIM_CATEGORY: 8 standardized Indian personal banking expense categories
--- ----------------------------------------------------------------------------
-CREATE TABLE DIM_CATEGORY (
-  CATEGORY_ID           NUMBER(4)      NOT NULL,
-  CATEGORY_NAME         VARCHAR2(60)   NOT NULL,
-  BUDGET_GROUP          VARCHAR2(20)   NOT NULL, -- Needs | Wants | Essential-Health
-  IS_ESSENTIAL          CHAR(1)        DEFAULT 'Y' NOT NULL,
-  DEFAULT_MONTHLY_INR   NUMBER(12, 2)  NOT NULL,
-  KEYWORD_RULE_SUMMARY  VARCHAR2(250)  NOT NULL,
-  CONSTRAINT PK_DIM_CATEGORY           PRIMARY KEY (CATEGORY_ID),
-  CONSTRAINT UQ_DIM_CATEGORY_NAME      UNIQUE (CATEGORY_NAME),
-  CONSTRAINT CHK_DIM_CAT_ESSENTIAL     CHECK (IS_ESSENTIAL IN ('Y', 'N')),
-  CONSTRAINT CHK_DIM_CAT_LIMIT_POS     CHECK (DEFAULT_MONTHLY_INR > 0)
+CREATE INDEX IDX_RBT_DATE_BMONTH ON RBT_DIM_DATE (BILLING_MONTH, IS_MONTH_END);
+
+-- -----------------------------------------------------------------------------
+-- 2. Expense Category Dimension (8 Budgeted Categories + Canonical Uncategorised)
+-- -----------------------------------------------------------------------------
+CREATE TABLE RBT_DIM_CATEGORY (
+    CATEGORY_ID         NUMBER GENERATED BY DEFAULT AS IDENTITY CONSTRAINT PK_RBT_DIM_CATEGORY PRIMARY KEY,
+    CATEGORY_NAME       VARCHAR2(50)  NOT NULL CONSTRAINT UQ_RBT_CAT_NAME UNIQUE,
+    SPEND_GROUP         VARCHAR2(20)  NOT NULL CONSTRAINT CHK_RBT_SPEND_GRP CHECK (SPEND_GROUP IN ('Needs', 'Wants', 'Health', 'Audit')),
+    IS_ESSENTIAL        CHAR(1)       DEFAULT 'N' NOT NULL CONSTRAINT CHK_RBT_ESS CHECK (IS_ESSENTIAL IN ('Y', 'N')),
+    DEFAULT_BUDGET_INR  NUMBER(12, 2) DEFAULT 0 NOT NULL CONSTRAINT CHK_RBT_DEF_BGT CHECK (DEFAULT_BUDGET_INR >= 0)
 );
 
--- ----------------------------------------------------------------------------
--- 3. DIM_MERCHANT: Standardized Indian merchant / transaction description lookup
--- ----------------------------------------------------------------------------
-CREATE TABLE DIM_MERCHANT (
-  MERCHANT_ID          NUMBER(6)      NOT NULL,
-  MERCHANT_NAME        VARCHAR2(160)  NOT NULL,
-  DEFAULT_CATEGORY_ID  NUMBER(4)      NOT NULL,
-  MERCHANT_CHANNEL     VARCHAR2(30)   DEFAULT 'UPI/CARD' NOT NULL,
-  CONSTRAINT PK_DIM_MERCHANT           PRIMARY KEY (MERCHANT_ID),
-  CONSTRAINT UQ_DIM_MERCHANT_NAME      UNIQUE (MERCHANT_NAME),
-  CONSTRAINT FK_DIM_MERCH_CATEGORY     FOREIGN KEY (DEFAULT_CATEGORY_ID)
-    REFERENCES DIM_CATEGORY (CATEGORY_ID)
+-- -----------------------------------------------------------------------------
+-- 3. Merchant Dimension
+-- -----------------------------------------------------------------------------
+CREATE TABLE RBT_DIM_MERCHANT (
+    MERCHANT_ID          NUMBER GENERATED BY DEFAULT AS IDENTITY CONSTRAINT PK_RBT_DIM_MERCHANT PRIMARY KEY,
+    MERCHANT_NAME        VARCHAR2(120) NOT NULL CONSTRAINT UQ_RBT_MERCH_NAME UNIQUE,
+    PRIMARY_CHANNEL      VARCHAR2(30)  NOT NULL,
+    DEFAULT_CATEGORY_ID  NUMBER        NOT NULL CONSTRAINT FK_RBT_MERCH_CAT REFERENCES RBT_DIM_CATEGORY (CATEGORY_ID)
 );
 
--- ----------------------------------------------------------------------------
--- 4. FACT_MONTHLY_BUDGET: Allocated INR monthly budget ceiling per (Year-Month, Category)
---    Grain: 1 row per (YEAR_MONTH, CATEGORY_ID) -> 12 months x 8 categories = 96 rows
--- ----------------------------------------------------------------------------
-CREATE TABLE FACT_MONTHLY_BUDGET (
-  BUDGET_ID          NUMBER GENERATED BY DEFAULT AS IDENTITY,
-  YEAR_MONTH         VARCHAR2(7)    NOT NULL,
-  CATEGORY_ID        NUMBER(4)      NOT NULL,
-  MONTHLY_LIMIT_INR  NUMBER(12, 2)  NOT NULL,
-  WARNING_PCT        NUMBER(5, 2)   DEFAULT 80.00 NOT NULL,
-  UPDATED_AT         TIMESTAMP      DEFAULT SYSTIMESTAMP NOT NULL,
-  CONSTRAINT PK_FACT_MONTHLY_BUDGET    PRIMARY KEY (BUDGET_ID),
-  CONSTRAINT UQ_FACT_BUDGET_YM_CAT     UNIQUE (YEAR_MONTH, CATEGORY_ID),
-  CONSTRAINT FK_FACT_BUDGET_CAT        FOREIGN KEY (CATEGORY_ID)
-    REFERENCES DIM_CATEGORY (CATEGORY_ID),
-  CONSTRAINT CHK_FACT_BUDGET_LIMIT     CHECK (MONTHLY_LIMIT_INR > 0),
-  CONSTRAINT CHK_FACT_BUDGET_WARN_PCT  CHECK (WARNING_PCT BETWEEN 1 AND 100)
+-- -----------------------------------------------------------------------------
+-- 4. Monthly Budget Fact Table (96 Category-Month Ceilings = ₹95,000/month)
+-- -----------------------------------------------------------------------------
+CREATE TABLE RBT_FACT_BUDGET (
+    BUDGET_ID           NUMBER GENERATED BY DEFAULT AS IDENTITY CONSTRAINT PK_RBT_FACT_BUDGET PRIMARY KEY,
+    BILLING_MONTH       VARCHAR2(7)   NOT NULL,
+    CATEGORY_ID         NUMBER        NOT NULL CONSTRAINT FK_RBT_BGT_CAT REFERENCES RBT_DIM_CATEGORY (CATEGORY_ID),
+    BUDGET_CEILING_INR  NUMBER(12, 2) NOT NULL CONSTRAINT CHK_RBT_BGT_CEIL CHECK (BUDGET_CEILING_INR >= 0),
+    ALERT_THRESHOLD_PCT NUMBER(5, 2)  DEFAULT 80.00 NOT NULL CONSTRAINT CHK_RBT_BGT_THR CHECK (ALERT_THRESHOLD_PCT BETWEEN 1 AND 100),
+    CONSTRAINT UQ_RBT_BGT_MONTH_CAT UNIQUE (BILLING_MONTH, CATEGORY_ID)
 );
 
--- ----------------------------------------------------------------------------
--- 5. FACT_EXPENSES: Cleaned INR ledger transactions (debits > 0, refunds < 0)
---    Grain: 1 row per cleaned transaction (510 rows across 12 months)
--- ----------------------------------------------------------------------------
-CREATE TABLE FACT_EXPENSES (
-  EXPENSE_ID         NUMBER GENERATED BY DEFAULT AS IDENTITY,
-  DATE_KEY           NUMBER(8)      NOT NULL,
-  TX_DATE            DATE           NOT NULL,
-  YEAR_MONTH         VARCHAR2(7)    NOT NULL,
-  CATEGORY_ID        NUMBER(4)      NOT NULL,
-  MERCHANT_ID        NUMBER(6)      NOT NULL,
-  DESCRIPTION        VARCHAR2(160)  NOT NULL,
-  AMOUNT_INR         NUMBER(12, 2)  NOT NULL, -- Positive = Spend, Negative = Refund
-  TRANSACTION_TYPE   VARCHAR2(10)   DEFAULT 'EXPENSE' NOT NULL,
-  IS_REFUND          CHAR(1)        DEFAULT 'N' NOT NULL,
-  WAS_UNCATEGORISED  CHAR(1)        DEFAULT 'N' NOT NULL,
-  SOURCE_CHANNEL     VARCHAR2(20)   DEFAULT 'ETL_SEED' NOT NULL,
-  CREATED_AT         TIMESTAMP      DEFAULT SYSTIMESTAMP NOT NULL,
-  CONSTRAINT PK_FACT_EXPENSES          PRIMARY KEY (EXPENSE_ID),
-  CONSTRAINT FK_FACT_EXP_DATE          FOREIGN KEY (DATE_KEY)
-    REFERENCES DIM_DATE (DATE_KEY),
-  CONSTRAINT FK_FACT_EXP_CATEGORY      FOREIGN KEY (CATEGORY_ID)
-    REFERENCES DIM_CATEGORY (CATEGORY_ID),
-  CONSTRAINT FK_FACT_EXP_MERCHANT      FOREIGN KEY (MERCHANT_ID)
-    REFERENCES DIM_MERCHANT (MERCHANT_ID),
-  CONSTRAINT CHK_FACT_EXP_NONZERO      CHECK (AMOUNT_INR <> 0),
-  CONSTRAINT CHK_FACT_EXP_TX_TYPE      CHECK (TRANSACTION_TYPE IN ('EXPENSE', 'REFUND')),
-  CONSTRAINT CHK_FACT_EXP_REFUND_FLAG  CHECK (IS_REFUND IN ('Y', 'N')),
-  CONSTRAINT CHK_FACT_EXP_UNCAT_FLAG   CHECK (WAS_UNCATEGORISED IN ('Y', 'N')),
-  CONSTRAINT CHK_FACT_EXP_REFUND_SIGN  CHECK (
-    (AMOUNT_INR < 0 AND IS_REFUND = 'Y' AND TRANSACTION_TYPE = 'REFUND')
-    OR
-    (AMOUNT_INR > 0 AND IS_REFUND = 'N' AND TRANSACTION_TYPE = 'EXPENSE')
-  )
+-- -----------------------------------------------------------------------------
+-- 5. Expense & Refund Fact Table (Preserves Negative Refund Credits & Edge Flags)
+-- -----------------------------------------------------------------------------
+CREATE TABLE RBT_FACT_EXPENSES (
+    EXPENSE_ID         NUMBER GENERATED BY DEFAULT AS IDENTITY CONSTRAINT PK_RBT_FACT_EXPENSES PRIMARY KEY,
+    TXN_REF_CODE       VARCHAR2(32)  NOT NULL CONSTRAINT UQ_RBT_EXP_REF UNIQUE,
+    DATE_KEY           NUMBER(8)     NOT NULL CONSTRAINT FK_RBT_EXP_DATE REFERENCES RBT_DIM_DATE (DATE_KEY),
+    BILLING_MONTH      VARCHAR2(7)   NOT NULL,
+    CATEGORY_ID        NUMBER        NOT NULL CONSTRAINT FK_RBT_EXP_CAT REFERENCES RBT_DIM_CATEGORY (CATEGORY_ID),
+    MERCHANT_ID        NUMBER        NOT NULL CONSTRAINT FK_RBT_EXP_MERCH REFERENCES RBT_DIM_MERCHANT (MERCHANT_ID),
+    DESCRIPTION_TEXT   VARCHAR2(200) NOT NULL,
+    AMOUNT_INR         NUMBER(12, 2) NOT NULL CONSTRAINT CHK_RBT_EXP_NONZERO CHECK (AMOUNT_INR <> 0),
+    PAYMENT_CHANNEL    VARCHAR2(30)  NOT NULL,
+    TXN_TYPE           VARCHAR2(12)  NOT NULL CONSTRAINT CHK_RBT_TXN_TYPE CHECK (TXN_TYPE IN ('EXPENSE', 'REFUND')),
+    IS_REFUND          CHAR(1)       DEFAULT 'N' NOT NULL CONSTRAINT CHK_RBT_IS_REF CHECK (IS_REFUND IN ('Y', 'N')),
+    WAS_UNCATEGORISED  CHAR(1)       DEFAULT 'N' NOT NULL CONSTRAINT CHK_RBT_WAS_UNC CHECK (WAS_UNCATEGORISED IN ('Y', 'N')),
+    RESOLUTION_STATUS  VARCHAR2(30)  DEFAULT 'CLEAN_SOURCE' NOT NULL,
+    IS_MONTH_END       CHAR(1)       DEFAULT 'N' NOT NULL CONSTRAINT CHK_RBT_EXP_ME CHECK (IS_MONTH_END IN ('Y', 'N')),
+    AUDIT_NOTES        VARCHAR2(250),
+    CONSTRAINT CHK_RBT_REFUND_SIGN CHECK (
+        (IS_REFUND = 'Y' AND TXN_TYPE = 'REFUND' AND AMOUNT_INR < 0) OR
+        (IS_REFUND = 'N' AND TXN_TYPE = 'EXPENSE' AND AMOUNT_INR > 0)
+    )
 );
 
--- ----------------------------------------------------------------------------
--- 6. BUDGET_ALERT_LOG: Audit trail written by PL/SQL sp_check_monthly_budget
---    Records BREACHED (>100%), NEAR_LIMIT (80%-100%), and WITHIN_BUDGET (<80%)
--- ----------------------------------------------------------------------------
-CREATE TABLE BUDGET_ALERT_LOG (
-  ALERT_ID            NUMBER GENERATED BY DEFAULT AS IDENTITY,
-  YEAR_MONTH          VARCHAR2(7)    NOT NULL,
-  CATEGORY_ID         NUMBER(4)      NOT NULL,
-  GROSS_SPEND_INR     NUMBER(12, 2)  NOT NULL,
-  REFUNDS_INR         NUMBER(12, 2)  NOT NULL,
-  NET_SPEND_INR       NUMBER(12, 2)  NOT NULL,
-  MONTHLY_LIMIT_INR   NUMBER(12, 2)  NOT NULL,
-  VARIANCE_INR        NUMBER(12, 2)  NOT NULL, -- NET_SPEND_INR - MONTHLY_LIMIT_INR
-  UTILIZATION_PCT     NUMBER(7, 2)   NOT NULL,
-  ALERT_STATUS        VARCHAR2(20)   NOT NULL,
-  ALERT_MESSAGE       VARCHAR2(250)  NOT NULL,
-  CHECKED_AT          TIMESTAMP      DEFAULT SYSTIMESTAMP NOT NULL,
-  CONSTRAINT PK_BUDGET_ALERT_LOG       PRIMARY KEY (ALERT_ID),
-  CONSTRAINT FK_ALERT_LOG_CATEGORY     FOREIGN KEY (CATEGORY_ID)
-    REFERENCES DIM_CATEGORY (CATEGORY_ID),
-  CONSTRAINT CHK_ALERT_STATUS          CHECK (ALERT_STATUS IN ('BREACHED', 'NEAR_LIMIT', 'WITHIN_BUDGET'))
+CREATE INDEX IDX_RBT_EXP_BMONTH_CAT ON RBT_FACT_EXPENSES (BILLING_MONTH, CATEGORY_ID);
+CREATE INDEX IDX_RBT_EXP_EDGE_FLAGS ON RBT_FACT_EXPENSES (IS_REFUND, WAS_UNCATEGORISED, IS_MONTH_END);
+
+-- -----------------------------------------------------------------------------
+-- 6. PL/SQL Budget Governance Alert Log
+-- -----------------------------------------------------------------------------
+CREATE TABLE RBT_BUDGET_ALERTS (
+    ALERT_ID            NUMBER GENERATED BY DEFAULT AS IDENTITY CONSTRAINT PK_RBT_BUDGET_ALERTS PRIMARY KEY,
+    EVALUATED_AT        TIMESTAMP     DEFAULT SYSTIMESTAMP NOT NULL,
+    BILLING_MONTH       VARCHAR2(7)   NOT NULL,
+    CATEGORY_ID         NUMBER        NOT NULL CONSTRAINT FK_RBT_ALERT_CAT REFERENCES RBT_DIM_CATEGORY (CATEGORY_ID),
+    NET_SPEND_INR       NUMBER(12, 2) NOT NULL,
+    BUDGET_CEILING_INR  NUMBER(12, 2) NOT NULL,
+    UTILIZATION_PCT     NUMBER(7, 2)  NOT NULL,
+    ALERT_SEVERITY      VARCHAR2(20)  NOT NULL CONSTRAINT CHK_RBT_ALERT_SEV CHECK (ALERT_SEVERITY IN ('BREACHED', 'NEAR_LIMIT', 'WITHIN_BUDGET')),
+    ALERT_MESSAGE       VARCHAR2(300) NOT NULL
 );
 
--- ----------------------------------------------------------------------------
--- Performance Indexes for Star-Schema Joins, Slicers, and Monthly Aggregations
--- ----------------------------------------------------------------------------
-CREATE INDEX IDX_DIM_DATE_YEAR_MONTH     ON DIM_DATE (YEAR_MONTH, IS_MONTH_END);
-CREATE INDEX IDX_FACT_BUDGET_CAT_YM      ON FACT_MONTHLY_BUDGET (CATEGORY_ID, YEAR_MONTH);
-CREATE INDEX IDX_FACT_EXP_YM_CAT         ON FACT_EXPENSES (YEAR_MONTH, CATEGORY_ID);
-CREATE INDEX IDX_FACT_EXP_DATE_KEY       ON FACT_EXPENSES (DATE_KEY);
-CREATE INDEX IDX_FACT_EXP_MERCHANT_ID    ON FACT_EXPENSES (MERCHANT_ID);
-CREATE INDEX IDX_FACT_EXP_EDGE_FLAGS     ON FACT_EXPENSES (IS_REFUND, WAS_UNCATEGORISED);
-CREATE INDEX IDX_ALERT_LOG_YM_STATUS     ON BUDGET_ALERT_LOG (YEAR_MONTH, ALERT_STATUS);
-CREATE INDEX IDX_ALERT_LOG_CAT_YM        ON BUDGET_ALERT_LOG (CATEGORY_ID, YEAR_MONTH);
+PROMPT Ruppes_Budget_Tracker DDL created cleanly (6 Star-Schema tables + constraints + indexes).

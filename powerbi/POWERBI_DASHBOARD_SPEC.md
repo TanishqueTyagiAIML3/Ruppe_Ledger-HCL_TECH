@@ -1,246 +1,106 @@
-# Power BI Executive Dashboard Specification — RupeeLedger (INR ₹)
+# Ruppes_Budget_Tracker — Power BI Executive Dashboard Specification & DAX Blueprint
 
-**Target Deliverable:** `RupeeLedger_Budget_Dashboard.pbix` (Power BI Desktop)  
-**Domain:** Banking & Finance — Personal Expense Tracker & Budget Dashboard  
-**Data Sources Supported:**
-1. **Oracle Database** (`oracle_sql/01_ddl_schema.sql` + `02_load_data.sql` + `04_views_and_queries.sql` — recommended Star Schema connection)
-2. **CSV / SQLite Export** (`python_project/cleaned_expenses.csv` + `expenses.db` via ODBC or Python script connector)
-
----
-
-## 1. Data Model & Relationships (Star Schema)
-
-Import the five core tables (or import `cleaned_expenses.csv` and derive `DIM_DATE`, `DIM_CATEGORY`, and `FACT_MONTHLY_BUDGET` in Power Query):
-
-| Table | Role | Key Columns |
-| :--- | :--- | :--- |
-| `DIM_DATE` | Mark as **Date Table** (`CALENDAR_DATE`) | `DATE_KEY`, `CALENDAR_DATE`, `YEAR_MONTH` (sort by `YEAR_NUM * 100 + MONTH_NUM`), `MONTH_SHORT_LABEL`, `QUARTER_LABEL`, `IS_MONTH_END` |
-| `DIM_CATEGORY` | Dimension | `CATEGORY_ID`, `CATEGORY_NAME`, `BUDGET_GROUP`, `IS_ESSENTIAL`, `DEFAULT_MONTHLY_INR` |
-| `DIM_MERCHANT` | Dimension | `MERCHANT_ID`, `MERCHANT_NAME`, `MERCHANT_CHANNEL` |
-| `FACT_EXPENSES` | Fact (510 rows) | `EXPENSE_ID`, `DATE_KEY`, `TX_DATE`, `YEAR_MONTH`, `CATEGORY_ID`, `MERCHANT_ID`, `AMOUNT_INR`, `TRANSACTION_TYPE`, `IS_REFUND`, `WAS_UNCATEGORISED` |
-| `FACT_MONTHLY_BUDGET` | Fact (96 rows) | `BUDGET_ID`, `YEAR_MONTH`, `CATEGORY_ID`, `MONTHLY_LIMIT_INR`, `WARNING_PCT` |
-
-### Required Model Relationships
-Create these **Single-direction (`1 → *`)** relationships in **Model View**:
-1. `DIM_DATE[DATE_KEY]` (`1`) $\rightarrow$ `FACT_EXPENSES[DATE_KEY]` (`*`)
-2. `DIM_CATEGORY[CATEGORY_ID]` (`1`) $\rightarrow$ `FACT_EXPENSES[CATEGORY_ID]` (`*`)
-3. `DIM_MERCHANT[MERCHANT_ID]` (`1`) $\rightarrow$ `FACT_EXPENSES[MERCHANT_ID]` (`*`)
-4. `DIM_CATEGORY[CATEGORY_ID]` (`1`) $\rightarrow$ `FACT_MONTHLY_BUDGET[CATEGORY_ID]` (`*`)
-5. *(For `YEAR_MONTH` filtering across both facts)* Create a lightweight bridge table **`DIM_YEAR_MONTH`** (`DISTINCT(DIM_DATE[YEAR_MONTH])` with `YEAR_MONTH_SORT`) linked `1 → *` to `DIM_DATE[YEAR_MONTH]` and `1 → *` to `FACT_MONTHLY_BUDGET[YEAR_MONTH]`.
-
-> **Sorting Tip:** In **Data View**, select `DIM_DATE[MONTH_SHORT_LABEL]` and set **Sort by column** to `YEAR_MONTH` (or `YEAR_NUM * 100 + MONTH_NUM`) so charts order chronologically from `Dec 25` to `Nov 26` instead of alphabetically.
+- **Target Workbook:** `powerbi/Ruppes_Budget_Tracker_Dashboard.pbix`
+- **Project:** Project No. 9 — Personal Expense Tracker and Budget Dashboard (Banking & Finance, INR ₹)
+- **Author:** Tanishque Tyagi (`tanishque30@gmail.com`)
+- **Data Sources:** `python_project/cleaned_expenses.csv` (240 rows) & `python_project/reconciliation_summary.csv` (12 months, `2025-07` to `2026-06`), or direct Oracle connection to `RBT_DIM_*` / `RBT_FACT_*` Star Schema.
 
 ---
 
-## 2. Exact DAX Measures (`_Measures` Table)
+## 1. Semantic Data Model & Relationships
 
-Create a dedicated measure table named `_Measures` (`Home → Enter Data → _Measures`) and paste the following exact DAX formulas. Format INR currency measures using custom format string `"₹"#,##0;-"₹"#,##0;"₹"0` (or `en-IN` locale currency).
+Import `cleaned_expenses.csv` as `RBT_Fact_Expenses`, generate a `RBT_Dim_Date` calendar table (`2025-07-01` to `2026-06-30`), and create a `RBT_Dim_Budget` table containing the 8 monthly ceilings (`₹95,000/month`) plus `Uncategorised` (`₹0`).
 
-### Core Financial KPIs
+| From Table (Many) | To Table (One) | Join Key | Cardinality | Filter Direction |
+| :--- | :--- | :--- | :---: | :---: |
+| `RBT_Fact_Expenses[date]` | `RBT_Dim_Date[Date]` | Date (`YYYY-MM-DD`) | Many-to-One (`*:1`) | Single |
+| `RBT_Fact_Expenses[category]` | `RBT_Dim_Budget[Category]` | Category Name | Many-to-One (`*:1`) | Single |
+
+---
+
+## 2. Verified Core DAX Measures (INR `₹`)
 
 ```dax
 Gross Spend (INR) =
 CALCULATE(
-    SUM(FACT_EXPENSES[AMOUNT_INR]),
-    FACT_EXPENSES[AMOUNT_INR] > 0
+    SUM(RBT_Fact_Expenses[amount]),
+    RBT_Fact_Expenses[amount] > 0
 )
-```
 
-```dax
-Total Refunds (INR) =
-VAR RawRefunds =
+Refund Credits (INR) =
+ABS(
     CALCULATE(
-        SUM(FACT_EXPENSES[AMOUNT_INR]),
-        FACT_EXPENSES[AMOUNT_INR] < 0
+        SUM(RBT_Fact_Expenses[amount]),
+        RBT_Fact_Expenses[amount] < 0
     )
-RETURN
-    ABS(COALESCE(RawRefunds, 0))
-```
-
-```dax
-Net Spend (INR) =
-COALESCE(SUM(FACT_EXPENSES[AMOUNT_INR]), 0)
-```
-
-```dax
-Monthly Budget Limit (INR) =
-COALESCE(SUM(FACT_MONTHLY_BUDGET[MONTHLY_LIMIT_INR]), 0)
-```
-
-```dax
-Budget Variance (INR) =
-[Net Spend (INR)] - [Monthly Budget Limit (INR)]
-```
-
-```dax
-Budget Utilization % =
-DIVIDE([Net Spend (INR)], [Monthly Budget Limit (INR)], 0)
-```
-
-```dax
-Category Spend Share % =
-DIVIDE(
-    MAX(0, [Net Spend (INR)]),
-    CALCULATE(
-        [Net Spend (INR)],
-        ALLSELECTED(DIM_CATEGORY[CATEGORY_NAME])
-    ),
-    0
 )
-```
 
-### Breach Governance, Threshold Alerts & Data-Quality Audit Measures
+Net Spend (INR) =
+SUM(RBT_Fact_Expenses[amount])
 
-```dax
+Allocated Budget (INR) =
+VAR ActiveMonths = DISTINCTCOUNT(RBT_Fact_Expenses[billing_month])
+RETURN
+    SUM(RBT_Dim_Budget[Monthly_Ceiling_INR]) * ActiveMonths
+
+Budget Variance (INR) =
+[Net Spend (INR)] - [Allocated Budget (INR)]
+
+Budget Utilization % =
+DIVIDE([Net Spend (INR)], [Allocated Budget (INR)], 0)
+
 Budget Status =
 VAR Util = [Budget Utilization %]
 RETURN
     SWITCH(
         TRUE(),
-        [Monthly Budget Limit (INR)] = 0, "NO_BUDGET",
+        [Allocated Budget (INR)] = 0, "AUDIT_ONLY",
         Util > 1, "BREACHED",
         Util >= 0.80, "NEAR_LIMIT",
         "WITHIN_BUDGET"
     )
-```
 
-```dax
-Budget Breach Count =
-COUNTROWS(
-    FILTER(
-        SUMMARIZE(
-            FACT_MONTHLY_BUDGET,
-            FACT_MONTHLY_BUDGET[YEAR_MONTH],
-            DIM_CATEGORY[CATEGORY_NAME]
-        ),
-        [Net Spend (INR)] > [Monthly Budget Limit (INR)]
-            && [Monthly Budget Limit (INR)] > 0
-    )
-)
-```
+Reconciliation Check =
+VAR Diff = ABS([Net Spend (INR)] - ([Gross Spend (INR)] - [Refund Credits (INR)]))
+RETURN
+    IF(Diff < 0.01, "PASS (₹0.00)", "FAIL")
 
-```dax
-Categories >= 80% Limit =
-COUNTROWS(
-    FILTER(
-        VALUES(DIM_CATEGORY[CATEGORY_NAME]),
-        [Budget Utilization %] >= 0.80
-    )
-)
-```
-
-```dax
-Transaction Count =
-COUNTROWS(FACT_EXPENSES)
-```
-
-```dax
-Refund Count =
+Uncategorised Rows Audited =
 CALCULATE(
-    COUNTROWS(FACT_EXPENSES),
-    FACT_EXPENSES[IS_REFUND] = "Y"
+    COUNTROWS(RBT_Fact_Expenses),
+    RBT_Fact_Expenses[was_uncategorised] = TRUE()
 )
-```
 
-```dax
-Auto-Categorised Count =
+Month-End Boundary Rows =
 CALCULATE(
-    COUNTROWS(FACT_EXPENSES),
-    FACT_EXPENSES[WAS_UNCATEGORISED] = "Y"
+    COUNTROWS(RBT_Fact_Expenses),
+    RBT_Fact_Expenses[is_month_end] = TRUE()
 )
 ```
-
-```dax
-Month-End Boundary Tx Count =
-CALCULATE(
-    COUNTROWS(FACT_EXPENSES),
-    DIM_DATE[IS_MONTH_END] = "Y"
-)
-```
-
-```dax
-Reconciliation Variance (INR) =
-[Net Spend (INR)] - ([Gross Spend (INR)] - [Total Refunds (INR)])
-```
-
-```dax
-Status Color Hex =
-SWITCH(
-    [Budget Status],
-    "BREACHED", "#EF4444",
-    "NEAR_LIMIT", "#F59E0B",
-    "#10B981"
-)
-```
-
-### Verification Benchmarks (All 12 Months Unfiltered)
-When all slicers are cleared, verify these exact KPI totals in Power BI Desktop before saving `.pbix`:
-- **Gross Spend (INR):** `₹10,75,511`
-- **Total Refunds (INR):** `₹23,916` (`18` refund entries)
-- **Net Spend (INR):** `₹10,51,595` (`510` transactions)
-- **Monthly Budget Limit (INR):** `₹10,56,000` (`₹88,000 × 12`)
-- **Budget Variance (INR):** `-₹4,405`
-- **Budget Utilization %:** `99.6%`
-- **Budget Breach Count:** `32`
-- **Reconciliation Variance (INR):** `₹0`
 
 ---
 
-## 3. Canvas Layout, Slicers & Visual Specifications
+## 3. Recommended 3-Page Report Layout (Dark Slate & Cyan Theme)
 
-Configure canvas settings to **16:9 (`1280 × 720` or `1440 × 810`)**, Dark Canvas background **`#0B1120`**, Card surface **`#111827`**, 1px subtle border **`#1E293B`**, and `Segoe UI` / `DIN` tabular figures.
+### Page 1 — Executive Budget Overview
+- **Header & Slicers:** `billing_month` slicer (`2025-07`–`2026-06`), `category` dropdown, `payment_method` filter (`UPI-GPay`, `UPI-PhonePe`, `HDFC-CC`, `ICICI-DC`, `NACH-AutoPay`).
+- **Top KPI Strip (5 Cards):** `Net Spend (INR)` (`₹10,96,175`), `Gross Spend (INR)` (`₹11,22,838`), `Refund Credits (INR)` (`₹26,663`), `Allocated Budget (INR)` (`₹11,40,000`), `Budget Utilization %` (`96.2%`).
+- **Line & Clustered Column Chart:** Monthly `Net Spend (INR)` bars conditionally colored (`#F43F5E` when `> ₹95,000`, `#06B6D4` otherwise) with a dashed `#F59E0B` constant line at `₹95,000`.
+- **Donut Chart:** Spend share by `category` highlighting `Home & Rent (33.0%)`, `Supermarket & Staples (16.2%)`, and `Retail & Apparel (13.7%)`.
 
-### Top Slicer Bar (Synced Across Pages)
-Add three horizontal slicers at the top of **Page 1 (Executive Overview)**:
-1. **`Year-Month` Slicer:** Field `DIM_YEAR_MONTH[YEAR_MONTH]` (Dropdown with "Select All", chronological `2025-12` to `2026-11`).
-2. **`Category` Slicer:** Field `DIM_CATEGORY[CATEGORY_NAME]` (Dropdown with Multi-Select for the 8 banking categories).
-3. **`Transaction Type` Slicer:** Field `FACT_EXPENSES[TRANSACTION_TYPE]` (Tile/Horizontal slicer: `EXPENSE`, `REFUND`).
+### Page 2 — Category Budget Breach Drill-Down Matrix
+- **Matrix Visual:** Rows = `Category`, Columns = `billing_month`, Values = `Net Spend (INR)` & `Budget Utilization %`.
+- **Conditional Formatting Rules:** Background `#FEE2E2` / text `#991B1B` for `>100%` (`27` breached slots), `#FEF3C7` for `80%–100%` (`50` near-limit slots), `#DCFCE7` for `<80%` (`19` healthy slots).
+- **Bar Chart:** Top 5 single-month overruns (`2025-10 Retail & Apparel +₹12,476`, `2025-12 Travel & Leisure +₹6,349`, `2026-03 Retail & Apparel +₹4,759`).
 
-### Row 1 — 4 Executive KPI Cards (New Card Visual)
-1. **Total Spend (Gross):** `[Gross Spend (INR)]` + reference label `[Transaction Count] - [Refund Count]` debit entries.
-2. **Net Spend (After Refunds):** `[Net Spend (INR)]` + reference label `[Budget Utilization %]` of `[Monthly Budget Limit (INR)]`.
-3. **Total Refunds:** `[Total Refunds (INR)]` (Emerald `#10B981`) + reference label `[Refund Count]` credits.
-4. **Budget Breach Count:** `[Budget Breach Count]` (Conditional Red `#EF4444` when `> 0`) + reference label `[Categories >= 80% Limit]` categories at `>=80%`.
-
-### Row 2 — Core Charts (2-Column Split: 60% Left / 40% Right)
-1. **Monthly Spend Trend Line Chart (Left):**
-   - **Visual:** Line Chart
-   - **X-axis:** `DIM_DATE[MONTH_SHORT_LABEL]` (sorted chronologically by `YEAR_MONTH`)
-   - **Y-axis:** `[Net Spend (INR)]` (Solid Sky `#38BDF8`), `[Gross Spend (INR)]` (Subtle Slate `#94A3B8`), `[Monthly Budget Limit (INR)]` (Dashed Emerald `#10B981`)
-   - **Analytics Pane:** Enable **Trend Line** (linear OLS overlay matching the web app's Future Projection card) and **Constant Line** if viewing a single category.
-2. **Category Breakdown Donut / Pie Chart (Right):**
-   - **Visual:** Donut Chart (inner radius `62%`)
-   - **Legend:** `DIM_CATEGORY[CATEGORY_NAME]`
-   - **Values:** `[Net Spend (INR)]`
-   - **Tooltips:** Add `[Category Spend Share %]`, `[Budget Utilization %]`, and `[Budget Status]`.
-
-### Row 3 — Budget Breach Drill-Down Matrix & Bar Comparison
-1. **Budget vs. Actual Clustered Column Chart (Left 45%):**
-   - **X-axis:** `DIM_CATEGORY[CATEGORY_NAME]`
-   - **Y-axis:** `[Monthly Budget Limit (INR)]` (`#334155`) and `[Net Spend (INR)]` (Conditional bar fill using Field Value `[Status Color Hex]`).
-2. **Budget Breach Drill-Down Matrix (Right 55%):**
-   - **Visual:** Matrix
-   - **Rows (Hierarchy for Drill-Down):**
-     1. `DIM_CATEGORY[CATEGORY_NAME]`
-     2. `DIM_YEAR_MONTH[YEAR_MONTH]`
-     3. `DIM_MERCHANT[MERCHANT_NAME]`
-   - **Values:** `[Net Spend (INR)]`, `[Monthly Budget Limit (INR)]`, `[Budget Variance (INR)]`, `[Budget Utilization %]`, `[Budget Status]`
-   - **Conditional Formatting:**
-     - Apply **Background Color / Font Color** rules on `[Budget Utilization %]`: `> 1.00` = `#EF4444` (Breached), `0.80–1.00` = `#F59E0B` (Near Limit), `< 0.80` = `#10B981` (Within Budget).
-     - Enable **Stepped Layout** + **`+/-` Row Icons** so reviewers can click any breached category (e.g., `Shopping`, `Entertainment & Travel`, `Groceries`) to drill down directly to the breached month (`2026-10`, `2026-03`, `2026-01`) and underlying merchant transactions.
-   - **Visual-Level Filter (Optional Toggle / Bookmark):** Create two bookmarks — **All Categories** and **Breaches Only (`[Budget Status] = "BREACHED"`)** — for instant executive auditing.
-
-### Page 2 — Data Quality & Edge-Case Audit Page (Optional Second Tab)
-- KPI Cards: `[Auto-Categorised Count]` (`48`), `[Refund Count]` (`18`), `[Month-End Boundary Tx Count]` (`19`), `[Reconciliation Variance (INR)]` (`₹0`).
-- Table Visual listing all month-end boundary transactions (`DIM_DATE[IS_MONTH_END] = "Y"`) verifying `2025-12-31` through `2026-11-30`.
+### Page 3 — Data Quality & Edge-Case Audit Console
+- **KPI Audit Badges:** `Reconciliation Check = PASS (₹0.00)`, `Uncategorised Rows Audited = 23`, `Refund Credits = 16`, `Month-End Boundary Rows = 24`.
+- **Interactive Audit Table:** Filters `is_refund = TRUE`, `was_uncategorised = TRUE`, or `is_month_end = TRUE` showing `transaction_id`, `raw_date`, `date`, `raw_category`, `category`, `resolution_status`, and `amount`.
 
 ---
 
-## 4. Step-by-Step Build & Save Checklist (`.pbix`)
-
-1. Open **Power BI Desktop** and load data via either **Get Data → Oracle Database** (after executing `oracle_sql/01`–`04`) or **Get Data → Text/CSV** (`python_project/cleaned_expenses.csv` after running `python expense_pipeline.py`).
-2. Verify column data types in **Power Query Editor**: `TX_DATE` = Date, `AMOUNT_INR` / `MONTHLY_LIMIT_INR` = Fixed Decimal Number, `IS_REFUND` / `WAS_UNCATEGORISED` = Text.
-3. Build the Star Schema relationships in **Model View** and mark `DIM_DATE` as the official Date Table.
-4. Create `_Measures` and paste all DAX formulas from Section 2; confirm the 8 verification benchmarks match exactly.
-5. Assemble Page 1 (Slicers, 4 KPI Cards, Monthly Trend Line, Category Donut, Budget vs. Actual Bar, Breach Drill-Down Matrix) and Page 2 (ETL Audit).
-6. Save as `powerbi/RupeeLedger_Budget_Dashboard.pbix` and commit alongside this specification.
+## 4. Step-by-Step Build Guide in Power BI Desktop
+1. Open Power BI Desktop → **Get Data → Text/CSV** → Load `python_project/cleaned_expenses.csv` and `python_project/reconciliation_summary.csv`.
+2. In **Power Query Editor**, verify column types: `date` = Date, `amount` = Decimal Number, `is_refund` / `was_uncategorised` / `is_month_end` = True/False.
+3. Click **Enter Data** to create `RBT_Dim_Budget` with the 8 category ceilings (`Home & Rent` ₹30,000 through `Travel & Leisure` ₹11,000) plus `Uncategorised` ₹0.
+4. Paste the DAX measures from Section 2 into a `_Measures` table, apply custom INR format string `"₹"#,##0;-"₹"#,##0;"₹"0`, and save as **`powerbi/Ruppes_Budget_Tracker_Dashboard.pbix`**.

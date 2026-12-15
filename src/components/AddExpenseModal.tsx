@@ -20,9 +20,9 @@ interface AddExpenseModalProps {
 }
 
 export function AddExpenseModal({ isOpen, onClose, onSave }: AddExpenseModalProps) {
-  const [txDate, setTxDate] = useState('2026-11-28');
+  const [txDate, setTxDate] = useState('2026-06-28');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<ExpenseCategory>('Dining & Food');
+  const [category, setCategory] = useState<ExpenseCategory>('Food & Cafes');
   const [amount, setAmount] = useState('');
   const [entryType, setEntryType] = useState<'expense' | 'refund'>('expense');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -53,7 +53,7 @@ export function AddExpenseModal({ isOpen, onClose, onSave }: AddExpenseModalProp
       if (res.ok) {
         const data = await res.json();
         setCategory(data.category);
-        setCatHint(`Gemini 3.1 Flash-Lite: ${data.rationale}`);
+        setCatHint(`Gemini Flash-Lite: ${data.rationale}`);
       } else {
         const ruleCat = categoriseDescription(trimmed);
         setCategory(ruleCat);
@@ -222,10 +222,10 @@ export function AddExpenseModal({ isOpen, onClose, onSave }: AddExpenseModalProp
             <input
               id="expense-description"
               type="text"
-              placeholder="e.g., Blue Tokai Coffee Roasters or Amazon Return Refund"
+              placeholder="e.g., Chai Point Espresso or Tata Cliq Partial Refund"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-700 bg-[#090D16] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
             />
             {fieldErrors.description && (
               <p className="mt-1 text-xs text-red-400" role="alert">
@@ -281,7 +281,7 @@ export function AddExpenseModal({ isOpen, onClose, onSave }: AddExpenseModalProp
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors whitespace-nowrap"
+              className="rounded-lg bg-cyan-600 px-4 py-2 text-xs font-semibold text-white hover:bg-cyan-500 disabled:opacity-50 transition-colors whitespace-nowrap"
             >
               {saving ? 'Saving...' : 'Save Transaction'}
             </button>

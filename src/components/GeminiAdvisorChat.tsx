@@ -407,7 +407,7 @@ export function GeminiAdvisorChat({
           type="submit"
           data-testid="chat-send-btn"
           disabled={loading || !input.trim()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-cyan-500 disabled:opacity-50 transition-colors whitespace-nowrap"
         >
           <Send className="h-3.5 w-3.5" />
           Send

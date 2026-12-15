@@ -23,6 +23,7 @@ import {
   MonthlyBudgetRecord,
   generateRawExpensesDataset,
   runCleaningPipeline,
+  runFilteredCleaningPipeline,
 } from './utils/expensePipeline';
 import {
   computeCategoryBreakdown,
@@ -36,6 +37,7 @@ import {
   getHighUtilizationCategories,
 } from './utils/analytics';
 import { OverviewCharts } from './components/OverviewCharts';
+import { CategoryBreakdownTable } from './components/CategoryBreakdownTable';
 import { FutureProjectionCard } from './components/FutureProjectionCard';
 import { AddExpenseModal } from './components/AddExpenseModal';
 import { LedgerAuditView } from './components/LedgerAuditView';
@@ -89,11 +91,7 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [showEntryPortal, setShowEntryPortal] = useState<boolean>(() => {
     const params = new URLSearchParams(window.location.search);
-    return (
-      params.get('skipIntro') !== '1' &&
-      params.get('autostart') !== '1' &&
-      params.get('game') !== '1'
-    );
+    return params.get('intro') === '1';
   });
 
   const openSignInModal = () => {
@@ -137,16 +135,38 @@ export default function App() {
           throw new Error(data?.error || 'Unable to load saved ledger.');
         }
         if (active) {
-          setExpenses(Array.isArray(data.expenses) ? data.expenses : initialAudit.cleanedRows);
+          const loadedExpenses =
+            Array.isArray(data.expenses) && data.expenses.length > 0
+              ? (data.expenses as ExpenseRecord[])
+              : initialAudit.cleanedRows;
+
+          const budgetLookup = new Map<ExpenseCategory, number>(
+            DEFAULT_MONTHLY_BUDGETS.map((b) => [b.category, b.monthlyLimit])
+          );
+          if (Array.isArray(data.budgets)) {
+            for (const b of data.budgets as MonthlyBudgetRecord[]) {
+              if (b?.category && Number.isFinite(Number(b.monthlyLimit))) {
+                budgetLookup.set(b.category, Number(b.monthlyLimit));
+              }
+            }
+          }
+
+          setExpenses(loadedExpenses);
           setBudgets(
-            Array.isArray(data.budgets) && data.budgets.length > 0
-              ? data.budgets
-              : DEFAULT_MONTHLY_BUDGETS
+            DEFAULT_MONTHLY_BUDGETS.map((b) => ({
+              category: b.category,
+              monthlyLimit: budgetLookup.get(b.category) ?? b.monthlyLimit,
+            }))
           );
         }
       } catch (err: any) {
         if (active) {
-          setSyncError(err?.message || 'Could not synchronize account ledger.');
+          // Keep full local seeded dataset active whenever backend/API is offline
+          setExpenses((prev) => (prev.length > 0 ? prev : initialAudit.cleanedRows));
+          setBudgets((prev) => (prev.length > 0 ? prev : DEFAULT_MONTHLY_BUDGETS));
+          setSyncError(
+            `${err?.message || 'Cloud ledger unavailable.'} Showing verified local INR dataset.`
+          );
         }
       } finally {
         if (active) setSyncLoading(false);
@@ -172,6 +192,11 @@ export default function App() {
   const filteredExpenses = useMemo(
     () => filterExpenses(expenses, filter),
     [expenses, filter]
+  );
+
+  const filteredAudit = useMemo(
+    () => runFilteredCleaningPipeline(initialAudit.rawRows, filter),
+    [initialAudit.rawRows, filter]
   );
 
   const kpis = useMemo(
@@ -315,12 +340,15 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B1120] text-slate-100 flex">
+    <div className="min-h-screen bg-[#090D16] text-slate-100 flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-[252px] lg:shrink-0 flex-col border-r border-slate-800 bg-[#0F172A]">
-        <div className="flex h-16 items-center px-6 border-b border-slate-800">
-          <span className="text-lg font-bold tracking-tight text-slate-100 whitespace-nowrap">
-            RupeeLedger
+      <aside className="hidden lg:flex lg:w-[258px] lg:shrink-0 flex-col border-r border-slate-800 bg-[#0D1424]">
+        <div className="flex h-16 items-center gap-2.5 px-5 border-b border-slate-800">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 font-bold text-sm shrink-0">
+            ₹
+          </span>
+          <span className="text-base font-bold tracking-tight text-slate-100 whitespace-nowrap truncate">
+            Ruppes_Budget_Tracker
           </span>
         </div>
 
@@ -350,9 +378,9 @@ export default function App() {
               type="button"
               data-testid="replay-intro-btn"
               onClick={() => setShowEntryPortal(true)}
-              className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800/50 hover:text-emerald-300 transition-colors whitespace-nowrap cursor-pointer"
+              className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800/50 hover:text-cyan-300 transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
+              <Sparkles className="h-4 w-4 shrink-0 text-cyan-400" />
               <span className="truncate">Replay Intro</span>
             </button>
           </div>
@@ -371,7 +399,7 @@ export default function App() {
                     className="h-8 w-8 rounded-full border border-slate-700 object-cover shrink-0"
                   />
                 ) : (
-                  <div className="h-8 w-8 rounded-full border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 flex items-center justify-center text-xs font-bold shrink-0">
+                  <div className="h-8 w-8 rounded-full border border-cyan-500/40 bg-cyan-500/15 text-cyan-300 flex items-center justify-center text-xs font-bold shrink-0">
                     {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -418,9 +446,9 @@ export default function App() {
             className="fixed inset-0 bg-slate-950/75"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 w-64 max-w-[80vw] bg-[#0F172A] border-r border-slate-800 flex flex-col">
+          <div className="relative z-10 w-64 max-w-[80vw] bg-[#0D1424] border-r border-slate-800 flex flex-col">
             <div className="flex h-16 items-center justify-between px-5 border-b border-slate-800">
-              <span className="text-base font-bold text-slate-100">RupeeLedger</span>
+              <span className="text-sm font-bold text-slate-100 truncate">Ruppes_Budget_Tracker</span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
@@ -460,9 +488,9 @@ export default function App() {
                     setMobileMenuOpen(false);
                     setShowEntryPortal(true);
                   }}
-                  className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 hover:text-emerald-300"
+                  className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 hover:text-cyan-300"
                 >
-                  <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
+                  <Sparkles className="h-4 w-4 shrink-0 text-cyan-400" />
                   <span>Replay Intro</span>
                 </button>
               </div>
@@ -522,7 +550,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setAddModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 px-4 py-2 text-xs font-semibold text-white hover:bg-cyan-500 transition-colors whitespace-nowrap shrink-0"
             >
               <Plus className="h-4 w-4" />
               Add Expense
@@ -604,7 +632,7 @@ export default function App() {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Filter by Swiggy, Rent, Refund..."
+                    placeholder="Filter by MyGate, Reliance, Nykaa, Refund..."
                     className="w-full rounded-lg border border-slate-700 bg-[#0B1120] pl-9 pr-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
@@ -728,6 +756,14 @@ export default function App() {
                 categoryBreakdown={categoryBreakdown}
                 selectedMonthLabel={selectedMonthLabel}
                 selectedCategory={selectedCategory}
+                onSelectCategory={(cat) => setSelectedCategory(cat)}
+              />
+
+              <CategoryBreakdownTable
+                categoryBreakdown={categoryBreakdown}
+                selectedMonthLabel={selectedMonthLabel}
+                selectedCategory={selectedCategory}
+                onSelectCategory={(cat) => setSelectedCategory(cat)}
               />
 
               {/* Compact Recent Transactions Preview */}
@@ -791,7 +827,10 @@ export default function App() {
             <LedgerAuditView
               filteredExpenses={filteredExpenses}
               budgets={budgets}
-              audit={initialAudit}
+              audit={filteredAudit}
+              selectedMonthLabel={selectedMonthLabel}
+              selectedCategory={selectedCategory}
+              onResetCategory={() => setSelectedCategory('ALL')}
               onDeleteExpense={handleDeleteExpense}
               onUpdateBudget={handleUpdateBudget}
             />

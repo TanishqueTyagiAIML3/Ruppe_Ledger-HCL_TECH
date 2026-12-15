@@ -373,7 +373,7 @@ export const TechfestEntryPortal: React.FC<TechfestEntryPortalProps> = ({
       {/* Minimal Top Bar */}
       <header className="relative z-10 flex items-center justify-between px-6 sm:px-10 py-5">
         <span className="text-lg font-bold tracking-tight text-slate-100 whitespace-nowrap">
-          RupeeLedger
+          Ruppes_Budget_Tracker
         </span>
 
         <div className="flex items-center gap-5">
@@ -425,7 +425,7 @@ export const TechfestEntryPortal: React.FC<TechfestEntryPortalProps> = ({
           {/* Ambient Core Halo (pure radial gradient, no heavy filter blur) */}
           <div
             aria-hidden="true"
-            className="animate-portal-breathe absolute -inset-4 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.28)_0%,rgba(56,189,248,0.12)_42%,transparent_70%)]"
+            className="animate-portal-breathe absolute -inset-4 rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.28)_0%,rgba(99,102,241,0.14)_42%,transparent_70%)]"
           />
 
           {/* Precision Multi-Ring SVG Orbital Reticle */}
@@ -436,14 +436,14 @@ export const TechfestEntryPortal: React.FC<TechfestEntryPortalProps> = ({
           >
             <defs>
               <linearGradient id="portal-emerald-sky" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#10B981" />
-                <stop offset="50%" stopColor="#38BDF8" />
-                <stop offset="100%" stopColor="#10B981" stopOpacity="0.2" />
+                <stop offset="0%" stopColor="#06B6D4" />
+                <stop offset="50%" stopColor="#6366F1" />
+                <stop offset="100%" stopColor="#14B8A6" stopOpacity="0.25" />
               </linearGradient>
               <linearGradient id="portal-sky-amber" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#38BDF8" />
+                <stop offset="0%" stopColor="#22D3EE" />
                 <stop offset="65%" stopColor="#F59E0B" stopOpacity="0.7" />
-                <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="#6366F1" stopOpacity="0.12" />
               </linearGradient>
             </defs>
 
@@ -536,7 +536,7 @@ export const TechfestEntryPortal: React.FC<TechfestEntryPortalProps> = ({
           {/* Center Rupee Glyph */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute font-display text-4xl sm:text-5xl font-bold tracking-tight bg-gradient-to-b from-white via-emerald-200 to-sky-400 bg-clip-text text-transparent"
+            className="pointer-events-none absolute font-display text-4xl sm:text-5xl font-bold tracking-tight bg-gradient-to-b from-white via-cyan-200 to-indigo-400 bg-clip-text text-transparent"
           >
             ₹
           </span>
@@ -544,20 +544,20 @@ export const TechfestEntryPortal: React.FC<TechfestEntryPortalProps> = ({
 
         {/* Quiet Editorial Kicker */}
         <p
-          className={`text-xs font-medium tracking-[0.22em] uppercase text-emerald-400/90 transition-all duration-700 delay-100 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`text-xs font-medium tracking-[0.22em] uppercase text-cyan-400/90 transition-all duration-700 delay-100 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
           }`}
         >
-          Personal Finance Intelligence · 12-Month INR Analytics
+          Project No. 9 · INR Personal Expense & Budget Intelligence (2025–2026)
         </p>
 
         {/* Hero Wordmark */}
         <h1
-          className={`mt-3 font-display text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.06] tracking-tight bg-gradient-to-b from-white via-slate-100 to-emerald-200 bg-clip-text text-transparent transition-all duration-700 delay-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`mt-3 font-display text-[clamp(2rem,5vw,3.9rem)] font-bold leading-[1.08] tracking-tight bg-gradient-to-b from-white via-slate-100 to-cyan-200 bg-clip-text text-transparent transition-all duration-700 delay-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >
-          RupeeLedger
+          Ruppes_Budget_Tracker
         </h1>
 
         {/* Crisp Concrete Subtitle */}
@@ -566,7 +566,7 @@ export const TechfestEntryPortal: React.FC<TechfestEntryPortalProps> = ({
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
           }`}
         >
-          Track every rupee across 12 monthly cycles, forecast end-of-month spend with linear regression, and monitor category thresholds in real time.
+          Reconcile every rupee across 12 monthly cycles (2025-07 to 2026-06), audit refunds and month-end cutoffs to ₹0.00 variance, and forecast end-of-month spend with OLS regression.
         </p>
 
         {/* Primary Launch Action + Secondary Navigation */}
@@ -579,7 +579,7 @@ export const TechfestEntryPortal: React.FC<TechfestEntryPortalProps> = ({
             type="button"
             data-testid="entry-enter-btn"
             onClick={() => triggerExit('dashboard')}
-            className="group relative inline-flex items-center gap-2.5 rounded-xl bg-emerald-500 px-7 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_0_32px_rgba(16,185,129,0.34)] hover:bg-emerald-400 hover:shadow-[0_0_44px_rgba(16,185,129,0.52)] focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-[#040812] transition-all whitespace-nowrap cursor-pointer"
+            className="group relative inline-flex items-center gap-2.5 rounded-xl bg-cyan-500 px-7 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_0_32px_rgba(6,182,212,0.34)] hover:bg-cyan-400 hover:shadow-[0_0_44px_rgba(6,182,212,0.52)] focus:outline-none focus:ring-2 focus:ring-cyan-300 focus:ring-offset-2 focus:ring-offset-[#040812] transition-all whitespace-nowrap cursor-pointer"
           >
             <span>Enter Dashboard</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />

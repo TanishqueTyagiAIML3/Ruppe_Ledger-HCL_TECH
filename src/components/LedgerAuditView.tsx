@@ -14,6 +14,9 @@ interface LedgerAuditViewProps {
   filteredExpenses: ExpenseRecord[];
   budgets: MonthlyBudgetRecord[];
   audit: PipelineAuditResult;
+  selectedMonthLabel: string;
+  selectedCategory: string;
+  onResetCategory?: () => void;
   onDeleteExpense: (id: number) => Promise<void>;
   onUpdateBudget: (category: ExpenseCategory, monthlyLimit: number) => Promise<void>;
 }
@@ -34,6 +37,9 @@ export function LedgerAuditView({
   filteredExpenses,
   budgets,
   audit,
+  selectedMonthLabel,
+  selectedCategory,
+  onResetCategory,
   onDeleteExpense,
   onUpdateBudget,
 }: LedgerAuditViewProps) {
@@ -43,6 +49,10 @@ export function LedgerAuditView({
   const [savedCat, setSavedCat] = useState<string | null>(null);
   const [budgetError, setBudgetError] = useState<string | null>(null);
   const savedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setPage(1);
+  }, [filteredExpenses.length, selectedMonthLabel, selectedCategory]);
 
   useEffect(() => {
     setEditingBudgets({});
@@ -337,13 +347,20 @@ export function LedgerAuditView({
 
           {/* Monthly Reconciliation Table */}
           <section className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-            <div className="border-b border-slate-800 px-5 py-4">
-              <h3 className="text-sm font-semibold text-slate-100">
-                Monthly Reconciliation Audit (Raw CSV vs. Cleaned Ledger)
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Verifies Raw Net − Duplicate Value = Cleaned Net across all 12 months including 2026-01-31, 2026-02-28, and 2026-03-31
-              </p>
+            <div className="border-b border-slate-800 px-5 py-4 flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-100">
+                  Monthly Reconciliation Audit (Raw CSV vs. Cleaned Ledger)
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Active slice: {selectedMonthLabel} ·{' '}
+                  {selectedCategory === 'ALL' ? 'All Categories' : selectedCategory} · Verifies Raw Net − Duplicate Value = Cleaned Net
+                </p>
+              </div>
+              <span className="text-xs font-mono tabular-nums text-slate-400">
+                {audit.monthlyReconciliation.length}{' '}
+                {audit.monthlyReconciliation.length === 1 ? 'month' : 'months'} matched
+              </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
@@ -361,21 +378,29 @@ export function LedgerAuditView({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/80 font-mono tabular-nums">
-                  {audit.monthlyReconciliation.map((m) => (
-                    <tr key={m.month} className="hover:bg-slate-800/40">
-                      <td className="py-2.5 px-4 text-slate-200">{m.month}</td>
-                      <td className="py-2.5 px-4 text-right text-slate-300">{m.rawRowCount}</td>
-                      <td className="py-2.5 px-4 text-right text-amber-400">{m.duplicatesRemoved}</td>
-                      <td className="py-2.5 px-4 text-right text-slate-200">{m.cleanedRowCount}</td>
-                      <td className="py-2.5 px-4 text-right text-slate-300">{formatINR(m.rawNetTotal)}</td>
-                      <td className="py-2.5 px-4 text-right text-amber-400">{formatINR(m.duplicateNetValue)}</td>
-                      <td className="py-2.5 px-4 text-right text-slate-100 font-semibold">{formatINR(m.cleanedNetTotal)}</td>
-                      <td className="py-2.5 px-4 text-right text-emerald-400">₹{m.variance.toFixed(2)}</td>
-                      <td className="py-2.5 px-4 font-sans text-emerald-400">
-                        {m.hasMonthEndBoundary ? 'Verified' : 'None'}
+                  {audit.monthlyReconciliation.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} className="py-10 text-center font-sans text-slate-400">
+                        No reconciliation records match the active month, category, or search filter.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    audit.monthlyReconciliation.map((m) => (
+                      <tr key={m.month} className="hover:bg-slate-800/40">
+                        <td className="py-2.5 px-4 text-slate-200">{m.month}</td>
+                        <td className="py-2.5 px-4 text-right text-slate-300">{m.rawRowCount}</td>
+                        <td className="py-2.5 px-4 text-right text-amber-400">{m.duplicatesRemoved}</td>
+                        <td className="py-2.5 px-4 text-right text-slate-200">{m.cleanedRowCount}</td>
+                        <td className="py-2.5 px-4 text-right text-slate-300">{formatINR(m.rawNetTotal)}</td>
+                        <td className="py-2.5 px-4 text-right text-amber-400">{formatINR(m.duplicateNetValue)}</td>
+                        <td className="py-2.5 px-4 text-right text-slate-100 font-semibold">{formatINR(m.cleanedNetTotal)}</td>
+                        <td className="py-2.5 px-4 text-right text-emerald-400">₹{m.variance.toFixed(2)}</td>
+                        <td className="py-2.5 px-4 font-sans text-emerald-400">
+                          {m.hasMonthEndBoundary ? 'Verified' : 'None'}
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -385,21 +410,37 @@ export function LedgerAuditView({
 
       {subTab === 'budgets' && (
         <section className="rounded-xl border border-slate-800 bg-[#111827] overflow-hidden">
-          <div className="border-b border-slate-800 px-5 py-4">
-            <h3 className="text-sm font-semibold text-slate-100">
-              Category Monthly Budget Limits
-            </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Adjust monthly INR ceilings to recalculate budget breach counts and chart thresholds immediately
-            </p>
+          <div className="border-b border-slate-800 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-100">
+                Category Monthly Budget Limits
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                {selectedCategory === 'ALL'
+                  ? 'Adjust monthly INR ceilings to recalculate budget breach counts and chart thresholds immediately'
+                  : `Showing monthly INR ceiling for ${selectedCategory}`}
+              </p>
+            </div>
+            {selectedCategory !== 'ALL' && onResetCategory && (
+              <button
+                type="button"
+                onClick={onResetCategory}
+                className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-slate-100 transition-colors whitespace-nowrap"
+              >
+                Show All Categories
+              </button>
+            )}
             {budgetError && (
-              <p className="mt-2 text-xs text-red-400" role="alert">
+              <p className="w-full mt-1 text-xs text-red-400" role="alert">
                 {budgetError}
               </p>
             )}
           </div>
           <div className="divide-y divide-slate-800">
-            {budgets.map((b) => {
+            {(selectedCategory === 'ALL'
+              ? budgets
+              : budgets.filter((b) => b.category === selectedCategory)
+            ).map((b) => {
               const inputVal = editingBudgets[b.category] ?? String(b.monthlyLimit);
               return (
                 <div

@@ -402,8 +402,8 @@ export function computeFutureProjection(
 
   if (monthlyTrend.length === 0) {
     return {
-      targetMonth: '2026-11',
-      targetMonthLabel: 'Nov 26',
+      targetMonth: '2026-06',
+      targetMonthLabel: 'Jun 26',
       projectedSpend: 0,
       regressionEstimate: 0,
       paceEstimate: 0,

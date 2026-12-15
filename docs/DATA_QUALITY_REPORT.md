@@ -1,60 +1,47 @@
-# Data-Quality & Monthly Reconciliation Report — RupeeLedger (INR ₹)
+# Ruppes_Budget_Tracker — Data Quality & Monthly Source CSV Reconciliation Report
 
-**Pipeline Source:** `python_project/expense_pipeline.py` & `oracle_sql/04_views_and_queries.sql` (`VW_EDGE_CASE_AUDIT`)  
-**Coverage Window:** `2025-12-01` to `2026-11-30` (12 Monthly Cycles · 365 Calendar Days)  
-**Audit Status:** **PASS** — Cumulative Reconciliation Variance = **₹0.00**
+- **Project:** Ruppes_Budget_Tracker (Project No. 9 — Banking & Finance, INR ₹)
+- **Author:** Tanishque Tyagi (`tanishque30@gmail.com`)
+- **GitHub Repository:** [https://github.com/TanishqueTyagiAIML3/Ruppe_Ledger-HCL_TECH.git](https://github.com/TanishqueTyagiAIML3/Ruppe_Ledger-HCL_TECH.git)
+- **Dataset Window:** `2025-07` through `2026-06` (12 Monthly Cycles)
+- **Verification Engine:** `python_project/expense_pipeline.py` & `python_project/reconcile_check.py`
 
 ---
 
-## 1. Executive Data-Quality Scorecard
+## 1. Edge-Case Control Summary
 
-| Audit Check | Raw Input | Cleaning / Governance Action | Verified Output | Status |
+| Audit Control | Raw Count | Cleaned Outcome | Financial Impact (INR) | Verification |
 | :--- | ---: | :--- | ---: | :---: |
-| **Total Records** | 524 rows | Deduplicate & validate non-zero INR amounts | **510 rows** (`492` debits + `18` refunds) | PASS |
-| **Exact Duplicate Postings** | 14 rows (`₹21,166`) | Drop exact duplicates on `(date, LOWER(TRIM(description)), ROUND(amount, 2))` | **14 removed** (`0` duplicates remaining) | PASS |
-| **Blank / Uncategorised Expenses** | 48 rows | Deterministic Indian merchant keyword mapping (`CATEGORY_KEYWORD_RULES`); preserve audit flag `WAS_UNCATEGORISED = 'Y'` | **48 auto-categorised** (`0` unmapped) | PASS |
-| **Negative Refund Credits** | 18 rows (`-₹23,916`) | Preserve negative algebraic sign (`AMOUNT_INR < 0`), enforce `IS_REFUND = 'Y'` & `TRANSACTION_TYPE = 'REFUND'` via `CHK_FACT_EXP_REFUND_SIGN` + `trg_fact_expenses_bi` | **18 preserved** (`₹23,916` total credits) | PASS |
-| **Month-End Boundary Dates** | 12 / 12 months | Date-only canonical parsing (`YYYY-MM-DD`, `DATE` type without timezone shift) + `DIM_DATE.IS_MONTH_END = 'Y'` verification | **12 / 12 month-ends verified** (`19` month-end rows) | PASS |
-| **Monthly Total Reconciliation** | 12 months | Assert `Cleaned Net - (Raw Net - Duplicate Value) == 0.00` per month (hard fail if `> ₹0.01`) | **₹0.00 max variance** across all 12 months | PASS |
+| **Exact Duplicate Postings** | 6 rows | Removed on `(date, LOWER(TRIM(description)), ROUND(amount, 2))` | ₹18,662 eliminated | **PASS** |
+| **Dirty / Blank Categories** | 23 rows | 20 auto-mapped via `MERCHANT_CATEGORY_RULES`; 3 opaque peer transfers standardized as `Uncategorised` | ₹3,848 in canonical `Uncategorised` (`0.4%` share) | **PASS** |
+| **Negative Refund Credits** | 16 rows | Preserved with `IS_REFUND = True`, `TXN_TYPE = 'REFUND'` | ₹26,663 credited against gross debits | **PASS** |
+| **Month-End & Midnight Cutoffs** | 24 month-end rows | All 12 calendar month-ends (incl. `2026-02-28 23:59:59` & `2026-03-01 00:00:00`) kept in true wall-clock month | ₹0.00 drift across month transitions | **PASS** |
+| **Source-to-Cleaned Parity** | 246 → 240 rows | `Cleaned Net == Raw Net − Duplicate Net == Gross − Refunds` | **₹0.00 variance** across all 12 months | **PASS** |
 
 ---
 
-## 2. Edge-Case Handling Details
+## 2. Month-by-Month Source CSV Reconciliation Table (`2025-07` to `2026-06`)
 
-### A. Missing & Uncategorised Expenses (48 Rows)
-- **Root Cause:** UPI P2M and bank exports frequently leave category cells blank (`""`), null, or tagged `"Uncategorised"`.
-- **Treatment:** `auto_categorise()` applies ordered case-insensitive keyword rules (e.g., `bescom` / `act fibernet` → *Utilities & Bills*, `hpcl` / `uber` / `fastag` → *Transport & Fuel*, `bigbasket` / `blinkit` / `zepto` → *Groceries*, `society` / `nobroker` → *Housing & Rent*, `amazon` / `flipkart` / `myntra` → *Shopping*).
-- **Auditability:** Every inferred row retains `WAS_UNCATEGORISED = 'Y'` (`was_uncategorised = 1` in SQLite) so analysts can inspect rule coverage in `VW_EDGE_CASE_AUDIT`.
-
-### B. Refund Entries & Sign Integrity (18 Rows · ₹23,916)
-- **Root Cause:** Cancelled food orders, e-commerce returns, and airline reschedule credits post as negative amounts. Stripping negatives or using `ABS()` overstates spend and creates false budget breaches.
-- **Treatment:** Negative amounts remain negative in `FACT_EXPENSES.AMOUNT_INR`. Oracle enforces sign consistency through both check constraint `CHK_FACT_EXP_REFUND_SIGN` and `BEFORE INSERT` trigger `trg_fact_expenses_bi`.
-- **Arithmetic Proof:** `Gross Spend (₹10,75,511) − Total Refunds (₹23,916) = Net Spend (₹10,51,595)` with **₹0.00** variance.
-
-### C. Month-End Boundary Dates (28th / 30th / 31st & 23:59 / 00:00 Cutoff Protection)
-- **Boundary Coverage:** All 12 calendar month-ends—including 28-day February (`2026-02-28`), 30-day months (`Apr, Jun, Sep, Nov`), and 31-day months (`Dec, Jan, Mar, May, Jul, Aug, Oct`)—contain verified transactions (**19 transactions** across `12/12` month-end dates).
-- **23:59 / 00:00 Cutoff Hygiene:**
-  - All ingestion pipelines parse dates strictly as calendar dates (`pd.to_datetime(..., format="%Y-%m-%d")` in Python; `DATE 'YYYY-MM-DD'` and `DATE_KEY = YYYYMMDD` in Oracle) rather than UTC-shifted timestamps.
-  - Because `YEAR_MONTH` is derived from the local calendar date (`TO_CHAR(TX_DATE, 'YYYY-MM')`) and monthly rollups group by `YEAR_MONTH` instead of open-ended timestamp intervals (`< '2026-03-01 00:00:00'`), a late-night transaction at `23:59:59` on `2026-01-31` stays cleanly in `2026-01` and never bleeds into `2026-02` at `00:00:00`.
+| Month | Txns | Raw Net (INR) | Dup Removed (INR) | Gross Spend (INR) | Refunds (INR) | Net Spend (INR) | Recon Variance | Monthly Budget | Utilization % | Budget Status |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| **2025-07** | 20 | ₹86,645 | ₹3,398 | ₹85,875 | ₹2,628 | **₹83,247** | ₹0.00 | ₹95,000 | 87.6% | NEAR_LIMIT |
+| **2025-08** | 20 | ₹87,164 | ₹0 | ₹90,332 | ₹3,168 | **₹87,164** | ₹0.00 | ₹95,000 | 91.8% | NEAR_LIMIT |
+| **2025-09** | 20 | ₹90,732 | ₹2,880 | ₹89,468 | ₹1,616 | **₹87,852** | ₹0.00 | ₹95,000 | 92.5% | NEAR_LIMIT |
+| **2025-10** | 20 | ₹1,07,746 | ₹0 | ₹1,10,887 | ₹3,141 | **₹1,07,746** | ₹0.00 | ₹95,000 | 113.4% | BREACHED |
+| **2025-11** | 20 | ₹89,243 | ₹3,114 | ₹87,417 | ₹1,288 | **₹86,129** | ₹0.00 | ₹95,000 | 90.7% | NEAR_LIMIT |
+| **2025-12** | 20 | ₹99,090 | ₹0 | ₹1,01,689 | ₹2,599 | **₹99,090** | ₹0.00 | ₹95,000 | 104.3% | BREACHED |
+| **2026-01** | 20 | ₹92,482 | ₹2,825 | ₹91,306 | ₹1,649 | **₹89,657** | ₹0.00 | ₹95,000 | 94.4% | NEAR_LIMIT |
+| **2026-02** | 20 | ₹84,143 | ₹0 | ₹84,982 | ₹839 | **₹84,143** | ₹0.00 | ₹95,000 | 88.6% | NEAR_LIMIT |
+| **2026-03** | 20 | ₹1,04,614 | ₹3,021 | ₹1,05,066 | ₹3,473 | **₹1,01,593** | ₹0.00 | ₹95,000 | 106.9% | BREACHED |
+| **2026-04** | 20 | ₹87,909 | ₹0 | ₹90,443 | ₹2,534 | **₹87,909** | ₹0.00 | ₹95,000 | 92.5% | NEAR_LIMIT |
+| **2026-05** | 20 | ₹94,534 | ₹0 | ₹97,647 | ₹3,113 | **₹94,534** | ₹0.00 | ₹95,000 | 99.5% | NEAR_LIMIT |
+| **2026-06** | 20 | ₹90,535 | ₹3,424 | ₹87,726 | ₹615 | **₹87,111** | ₹0.00 | ₹95,000 | 91.7% | NEAR_LIMIT |
+| **TOTAL** | **240** | **₹11,14,837** | **₹18,662** | **₹11,22,838** | **₹26,663** | **₹10,96,175** | **₹0.00** | **₹11,40,000** | **96.2%** | **PASS** |
 
 ---
 
-## 3. Monthly Total Reconciliation vs. Source CSV (`raw_expenses.csv`)
+## 3. Edge-Case Verification Highlights
 
-Formula verified per month: `Expected Cleaned Net = Raw Net − Duplicate Value` and `Variance = Cleaned Net − Expected Cleaned Net`.
-
-| Month | Raw Rows | Duplicates Removed | Cleaned Rows | Raw Net (INR) | Duplicate Value (INR) | Cleaned Net (INR) | Variance (INR) | Month-End Verified |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
-| 2025-12 | 43 | 1 | 42 | ₹87,268 | ₹800 | ₹86,468 | ₹0.00 | `2025-12-31` |
-| 2026-01 | 44 | 1 | 43 | ₹94,401 | ₹649 | ₹93,752 | ₹0.00 | `2026-01-31` |
-| 2026-02 | 43 | 1 | 42 | ₹88,354 | ₹707 | ₹87,647 | ₹0.00 | `2026-02-28` |
-| 2026-03 | 44 | 1 | 43 | ₹1,08,128 | ₹450 | ₹1,07,678 | ₹0.00 | `2026-03-31` |
-| 2026-04 | 44 | 2 | 42 | ₹94,580 | ₹2,440 | ₹92,140 | ₹0.00 | `2026-04-30` |
-| 2026-05 | 43 | 0 | 43 | ₹74,337 | ₹0 | ₹74,337 | ₹0.00 | `2026-05-31` |
-| 2026-06 | 44 | 2 | 42 | ₹85,818 | ₹3,810 | ₹82,008 | ₹0.00 | `2026-06-30` |
-| 2026-07 | 44 | 1 | 43 | ₹81,536 | ₹2,970 | ₹78,566 | ₹0.00 | `2026-07-31` |
-| 2026-08 | 43 | 1 | 42 | ₹84,651 | ₹650 | ₹84,001 | ₹0.00 | `2026-08-31` |
-| 2026-09 | 44 | 1 | 43 | ₹87,429 | ₹2,630 | ₹84,799 | ₹0.00 | `2026-09-30` |
-| 2026-10 | 43 | 1 | 42 | ₹98,572 | ₹840 | ₹97,732 | ₹0.00 | `2026-10-31` |
-| 2026-11 | 45 | 2 | 43 | ₹87,687 | ₹5,220 | ₹82,467 | ₹0.00 | `2026-11-30` |
-| **Total** | **524** | **14** | **510** | **₹10,72,761** | **₹21,166** | **₹10,51,595** | **₹0.00** | **12 / 12** |
+1. **Duplicate Elimination Proof:** Six exact webhook retry duplicates (`2025-07`, `2025-09`, `2025-11`, `2026-01`, `2026-03`, `2026-06`) totaling **₹18,662** were isolated and removed before warehouse loading. Subtracting `₹18,662` from `₹11,14,837` raw net equals **₹10,96,175** — exact `₹0.00` variance.
+2. **Non-Leap Month-End Cutoff (`2026-02-28 23:59:59` vs `2026-03-01 00:00:00`):** Wall-clock parsing preserves `2026-02-28 23:59:59` (`JioFiber 300Mbps Broadband & Vi Postpaid`) inside `2026-02` and `2026-03-01 00:00:00` (`MyGate Rent Transfer`) inside `2026-03`, preventing false month-over-month volatility.
+3. **Dirty Category Governance:** All 23 dirty raw inputs (`""`, `"   "`, `"NULL"`, `"N/A"`, `"uncategorized"`, `"Unknown"`, `"Uncategorised"`) were flagged with `was_uncategorised = True`. Known merchants (`20` rows) were auto-assigned to `Supermarket & Staples` or `Commute & Fuel`, while 3 opaque `Local Peer Settlement` rows were retained under canonical `Uncategorised` (`₹3,848`) for transparent audit review.

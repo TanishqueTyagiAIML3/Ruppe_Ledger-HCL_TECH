@@ -1,8 +1,30 @@
+# Dependencies & Node build outputs
 node_modules/
 build/
 dist/
 coverage/
-.DS_Store
-*.log
+.vite/
+*.tsbuildinfo
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Environment & local secrets
 .env*
 !.env.example
+
+# OS, IDE & temporary artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.tmp
+
+# Local AI Studio chat media uploads (keep repository lightweight)
+public/assets/aistudio/

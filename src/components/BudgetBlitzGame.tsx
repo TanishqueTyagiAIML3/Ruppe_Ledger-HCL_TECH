@@ -258,7 +258,7 @@ function RupeeVaultLogo() {
       viewBox="0 0 380 112"
       className="w-full max-w-[360px] h-auto mx-auto select-none"
       role="img"
-      aria-label="Rupee Vault Budget Blitz"
+      aria-label="Ruppes_Budget_Tracker Budget Sprint"
     >
       <defs>
         <linearGradient id="rvGold" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -267,8 +267,8 @@ function RupeeVaultLogo() {
           <stop offset="100%" stopColor="#D97706" />
         </linearGradient>
         <linearGradient id="rvEmerald" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#6EE7B7" />
-          <stop offset="100%" stopColor="#10B981" />
+          <stop offset="0%" stopColor="#67E8F9" />
+          <stop offset="100%" stopColor="#06B6D4" />
         </linearGradient>
       </defs>
       {/* Vault Crest Emblem */}
