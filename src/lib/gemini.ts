@@ -128,7 +128,7 @@ export async function runWithGeminiRetry<T>(
   operation: () => Promise<T>,
   maxAttempts = 2,
   baseDelayMs = 450,
-  timeoutMs = 15000
+  timeoutMs = 25000
 ): Promise<T> {
   let lastError: unknown;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -149,7 +149,8 @@ export async function runWithGeminiRetry<T>(
 export async function runWithModelFallback<T>(
   primaryOp: () => Promise<T>,
   fallbackOp: () => Promise<T>,
-  primaryTimeoutMs = 10000
+  primaryTimeoutMs = 15000,
+  fallbackTimeoutMs = 25000
 ): Promise<{ result: T; usedFallback: boolean }> {
   try {
     const result = await withTimeout(primaryOp(), primaryTimeoutMs, 'Primary Gemini model');
@@ -158,7 +159,7 @@ export async function runWithModelFallback<T>(
     const parsed = extractGeminiError(primaryError);
     // Fall back cleanly to secondary real Gemini model on 503/504 overload, timeout, or 429 quota
     if (parsed.isTransient || parsed.isQuota) {
-      const result = await runWithGeminiRetry(fallbackOp, 2, 400, 15000);
+      const result = await runWithGeminiRetry(fallbackOp, 2, 500, fallbackTimeoutMs);
       return { result, usedFallback: true };
     }
     throw primaryError;

@@ -3,7 +3,7 @@
 - **Project:** Ruppes_Budget_Tracker (Project No. 9 — Personal Expense Tracker & Budget Dashboard, INR ₹)
 - **Author:** Tanishque Tyagi (`tanishque30@gmail.com`)
 - **Demo Video Folder:** [https://drive.google.com/drive/folders/18h9K4NZq2bP-kmEsjtjXF9OExF8NKDo4?usp=sharing](https://drive.google.com/drive/folders/18h9K4NZq2bP-kmEsjtjXF9OExF8NKDo4?usp=sharing)
-- **GitHub Repository:** [https://github.com/TanishqueTyagiAIML3/Ruppe_Ledger-HCL_TECH.git](https://github.com/TanishqueTyagiAIML3/Ruppe_Ledger-HCL_TECH.git)
+- **GitHub Repository:** [https://github.com/TanishqueTyagiAIML3/Ruppes_Budget_Tracker.git](https://github.com/TanishqueTyagiAIML3/Ruppes_Budget_Tracker.git)
 
 ---
 

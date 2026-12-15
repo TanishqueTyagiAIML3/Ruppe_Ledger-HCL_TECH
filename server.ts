@@ -22,6 +22,7 @@ import {
   getGeminiClient,
   runWithGeminiRetry,
   runWithModelFallback,
+  withTimeout,
 } from './src/lib/gemini.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -34,6 +35,9 @@ const ALLOWED_PYTHON_FILES = [
   'requirements.txt',
   'README.md',
 ] as const;
+
+const SEARCH_GROUNDING_COOLDOWN_MS = 5 * 60 * 1000;
+let searchGroundingCooldownUntil = 0;
 
 async function startServer() {
   const app = express();
@@ -200,7 +204,8 @@ async function startServer() {
               systemInstruction,
             },
           }),
-        6500
+        15000,
+        25000
       );
 
       res.json({
@@ -233,74 +238,92 @@ async function startServer() {
       const groundedSystemInstruction =
         'You are an Indian personal finance researcher. Cite concrete up-to-date Indian banking rates, RBI figures, or tax rules retrieved via Google Search. Format clearly with bullet points and keep under 350 words.';
 
-      let response: any = null;
+      let interaction: any = null;
       let modelLabel = 'gemini-4-hydrogen + Google Search';
-      let groundingUnavailable = false;
+      let groundingUnavailable = Date.now() < searchGroundingCooldownUntil;
 
-      try {
-        const grounded = await runWithModelFallback(
-          () =>
-            ai.models.generateContent({
+      if (!groundingUnavailable) {
+        try {
+          interaction = await withTimeout(
+            ai.interactions.create({
               model: 'gemini-4-hydrogen',
-              contents: groundedPrompt,
-              config: {
-                systemInstruction: groundedSystemInstruction,
-                tools: [{ googleSearch: {} }],
-              },
+              input: groundedPrompt,
+              system_instruction: groundedSystemInstruction,
+              tools: [{ type: 'google_search' }],
+              generation_config: { thinking_level: 'low' },
+              store: false,
             }),
-          () =>
-            ai.models.generateContent({
-              model: 'gemini-3.5-flash-lite',
-              contents: groundedPrompt,
-              config: {
-                systemInstruction: groundedSystemInstruction,
-                tools: [{ googleSearch: {} }],
-              },
-            }),
-          6500
-        );
-        response = grounded.result;
-        modelLabel = grounded.usedFallback
-          ? 'gemini-3.5-flash-lite + Google Search'
-          : 'gemini-4-hydrogen + Google Search';
-      } catch (groundedErr: unknown) {
-        const parsed = extractGeminiError(groundedErr);
-        // If live Google Search grounding hits free-tier 429 quota or 503 overload, answer directly via Gemini 3.5 Flash-Lite and flag groundingUnavailable
-        if (parsed.isQuota || parsed.isTransient) {
-          groundingUnavailable = true;
-          modelLabel = 'gemini-3.5-flash-lite (Standard Knowledge)';
-          response = await runWithGeminiRetry(
-            () =>
-              ai.models.generateContent({
-                model: 'gemini-3.5-flash-lite',
-                contents: `Answer this Indian personal finance benchmark question concisely in Markdown and relate it to an average monthly household spend of ₹${formattedSpend}: ${query}`,
-                config: {
-                  systemInstruction:
-                    'You are an Indian personal finance researcher. Provide clear, practical Indian banking benchmarks, RBI policy context, and tax/savings comparisons formatted in crisp Markdown bullet points under 350 words. Clearly note that live web search was unavailable so figures should be cross-checked with the bank/RBI.',
-                },
-              }),
-            2,
-            450
+            6000,
+            'Google Search grounding'
           );
-        } else {
-          throw groundedErr;
+          modelLabel = 'gemini-4-hydrogen + Google Search';
+        } catch (groundedErr: unknown) {
+          const parsed = extractGeminiError(groundedErr);
+          if (parsed.isQuota) {
+            searchGroundingCooldownUntil = Date.now() + SEARCH_GROUNDING_COOLDOWN_MS;
+          }
+          // If live Google Search grounding hits 429 quota or 503/timeout, fall back cleanly to standard Gemini knowledge
+          if (parsed.isQuota || parsed.isTransient) {
+            groundingUnavailable = true;
+          } else {
+            throw groundedErr;
+          }
         }
       }
 
-      const rawChunks =
-        response?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
-      const sources = rawChunks
-        .filter((c: any) => c?.web?.uri)
-        .map((c: any) => ({
-          title: c.web.title || c.web.uri,
-          uri: c.web.uri,
-        }));
+      if (!interaction) {
+        const fallbackPrompt = `Answer this Indian personal finance benchmark question concisely in Markdown bullet points (under 240 words) and relate it to an average monthly household spend of ₹${formattedSpend}: ${query}`;
+        const fallbackSystemInstruction =
+          'You are an Indian personal finance researcher. Provide clear, practical Indian banking benchmarks, RBI policy context, and tax/savings comparisons in crisp Markdown bullet points under 240 words. Clearly note that live web search was unavailable so rates should be cross-checked with the bank/RBI.';
+
+        const standard = await runWithModelFallback(
+          () =>
+            ai.interactions.create({
+              model: 'gemini-3.5-flash-lite',
+              input: fallbackPrompt,
+              system_instruction: fallbackSystemInstruction,
+              store: false,
+            }),
+          () =>
+            ai.interactions.create({
+              model: 'gemini-4-hydrogen',
+              input: fallbackPrompt,
+              system_instruction: fallbackSystemInstruction,
+              generation_config: { thinking_level: 'low' },
+              store: false,
+            }),
+          20000,
+          25000
+        );
+        interaction = standard.result;
+        modelLabel = standard.usedFallback
+          ? 'gemini-4-hydrogen (Standard Knowledge)'
+          : 'gemini-3.5-flash-lite (Standard Knowledge)';
+      }
+
+      const sourcesByUrl = new Map<string, { title: string; uri: string }>();
+      for (const step of interaction?.steps ?? []) {
+        if (step?.type === 'model_output') {
+          for (const block of step.content ?? []) {
+            if (block?.type === 'text') {
+              for (const ann of block.annotations ?? []) {
+                if (ann?.type === 'url_citation' && ann.url && !sourcesByUrl.has(ann.url)) {
+                  sourcesByUrl.set(ann.url, {
+                    title: ann.title || ann.url,
+                    uri: ann.url,
+                  });
+                }
+              }
+            }
+          }
+        }
+      }
 
       res.json({
         model: modelLabel,
         groundingUnavailable,
-        answer: response?.text || 'No benchmark analysis returned.',
-        sources,
+        answer: interaction?.output_text || 'No benchmark analysis returned.',
+        sources: Array.from(sourcesByUrl.values()),
       });
     } catch (error: unknown) {
       const parsed = extractGeminiError(error);
@@ -453,7 +476,8 @@ async function startServer() {
           });
           return chat.sendMessage({ message: latestMessage });
         },
-        6500
+        12000,
+        25000
       );
 
       res.json({

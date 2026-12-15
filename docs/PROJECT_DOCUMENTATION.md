@@ -5,7 +5,8 @@
 - **Reporting Currency:** Indian Rupee (`INR ₹`)
 - **Analysis Window:** `2025-07-01` to `2026-06-30` (12 Complete Monthly Billing Cycles, 365 Calendar Days)
 - **Author:** Tanishque Tyagi (`tanishque30@gmail.com`)
-- **GitHub Repository:** [https://github.com/TanishqueTyagiAIML3/Ruppe_Ledger-HCL_TECH.git](https://github.com/TanishqueTyagiAIML3/Ruppe_Ledger-HCL_TECH.git)
+- **GitHub Repository:** [https://github.com/TanishqueTyagiAIML3/Ruppes_Budget_Tracker.git](https://github.com/TanishqueTyagiAIML3/Ruppes_Budget_Tracker.git)
+- **Demo Video Walkthrough:** [https://drive.google.com/drive/folders/18h9K4NZq2bP-kmEsjtjXF9OExF8NKDo4?usp=sharing](https://drive.google.com/drive/folders/18h9K4NZq2bP-kmEsjtjXF9OExF8NKDo4?usp=sharing)
 
 ---
 

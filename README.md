@@ -6,7 +6,7 @@
 
 ## Project Links
 
-- **GitHub Repository:** [https://github.com/TanishqueTyagiAIML3/Ruppe_Ledger-HCL_TECH.git](https://github.com/TanishqueTyagiAIML3/Ruppe_Ledger-HCL_TECH.git)
+- **GitHub Repository:** [https://github.com/TanishqueTyagiAIML3/Ruppes_Budget_Tracker.git](https://github.com/TanishqueTyagiAIML3/Ruppes_Budget_Tracker.git)
 - **Demo Video Walkthrough:** [https://drive.google.com/drive/folders/18h9K4NZq2bP-kmEsjtjXF9OExF8NKDo4?usp=sharing](https://drive.google.com/drive/folders/18h9K4NZq2bP-kmEsjtjXF9OExF8NKDo4?usp=sharing)
 
 **Ruppes_Budget_Tracker** is a multi-stack Banking & Finance Data Analyst solution that tracks personal INR (`₹`) household cash flows across 12 monthly cycles (`2025-07` to `2026-06`), resolves real-world ETL edge cases with exact `₹0.00` reconciliation variance, enforces monthly category budget ceilings (`₹95,000/month`, `₹11,40,000/year`) via Python and Oracle PL/SQL, and projects upcoming monthly outflow using Ordinary Least Squares (OLS) linear regression.

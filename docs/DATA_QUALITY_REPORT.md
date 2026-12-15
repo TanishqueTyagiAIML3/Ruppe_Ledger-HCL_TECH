@@ -2,7 +2,7 @@
 
 - **Project:** Ruppes_Budget_Tracker (Project No. 9 — Banking & Finance, INR ₹)
 - **Author:** Tanishque Tyagi (`tanishque30@gmail.com`)
-- **GitHub Repository:** [https://github.com/TanishqueTyagiAIML3/Ruppe_Ledger-HCL_TECH.git](https://github.com/TanishqueTyagiAIML3/Ruppe_Ledger-HCL_TECH.git)
+- **GitHub Repository:** [https://github.com/TanishqueTyagiAIML3/Ruppes_Budget_Tracker.git](https://github.com/TanishqueTyagiAIML3/Ruppes_Budget_Tracker.git)
 - **Dataset Window:** `2025-07` through `2026-06` (12 Monthly Cycles)
 - **Verification Engine:** `python_project/expense_pipeline.py` & `python_project/reconcile_check.py`
 
